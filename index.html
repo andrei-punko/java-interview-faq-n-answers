@@ -2174,7 +2174,7 @@ There are four configurations or tradeoffs in the PACELC space:<br/>
 </p>
 <p style="text-align:justify" tags="task,jvm,jmm">
 <a href="#q-1889772553" id="q-1889772553" class="a-title">Xss+Xmx&lt;1Gb, приложение занимает 3Gb в памяти. почему так может быть?</a><br/>
-`-Xmx` — общий лимит heap на процесс, `-Xss` — размер стека каждого потока. RSS процесса = heap + стеки всех потоков (`Xss * threads`) + Metaspace + code cache + direct buffers + native-библиотеки + структуры GC. Поэтому 3 ГБ RSS при `-Xmx 1 ГБ` вполне возможны: например, 100 потоков по 1 МБ дают 100 МБ только на стеки, плюс Metaspace/direct/native. Для диагностики: NMT (`-XX:NativeMemoryTracking=summary`, `jcmd VM.native_memory`), `pmap`, `jcmd GC.heap_info`.<br/>
+`-Xmx` — общий лимит heap на процесс, `-Xss` — размер стека каждого потока. RSS (Resident Set Size) — объём физической RAM, реально занимаемой процессом: затронутые страницы heap, стеки, Metaspace, code cache, direct buffers, native-память и mmap, а не всё зарезервированное адресное пространство. RSS = heap + стеки всех потоков (`Xss * threads`) + Metaspace + code cache + direct buffers + native-библиотеки + структуры GC. Поэтому 3 ГБ RSS при `-Xmx 1 ГБ` вполне возможны: например, 100 потоков по 1 МБ дают 100 МБ только на стеки, плюс Metaspace/direct/native. Для диагностики: NMT (`-XX:NativeMemoryTracking=summary`, `jcmd VM.native_memory`), `pmap`, `jcmd GC.heap_info`.<br/>
 </p>
 <p style="text-align:justify" tags="buzzword">
 <a href="#q-1617931217" id="q-1617931217" class="a-title">Zipkin</a><br/>
@@ -3626,7 +3626,7 @@ The import allows the java programmer to access classes of a package without pac
 </p>
 <p style="text-align:justify" tags="jvm,jmm">
 <a href="#q-451901878" id="q-451901878" class="a-title">Xss*N+Xmx - весь ли это объем памяти, занимаемый JVM?</a><br/>
-Нет. `Xss * N` — резерв под стеки N потоков (не вся эта память обязана быть закоммичена), `Xmx` — только heap. Кроме них: Metaspace, code cache, direct buffers (NIO), структуры GC, JNI/native-библиотеки, mmap и сокеты. Поэтому RSS процесса может быть больше `Xmx`.<br/>
+Нет. `Xss * N` — резерв под стеки N потоков (не вся эта память обязана быть закоммичена), `Xmx` — только heap. Кроме них: Metaspace, code cache, direct buffers (NIO), структуры GC, JNI/native-библиотеки, mmap и сокеты. Поэтому RSS (физическая память процесса) может быть больше `Xmx`.<br/>
 </p>
 <p style="text-align:justify" tags="spring,rest">
 <a href="#q-416246344" id="q-416246344" class="a-title">В чем отличие Spring MVC от Spring REST?</a><br/>

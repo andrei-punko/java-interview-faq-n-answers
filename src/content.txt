@@ -2140,7 +2140,7 @@ There are four configurations or tradeoffs in the PACELC space:
 
 - Xss+Xmx<1Gb, приложение занимает 3Gb в памяти. почему так может быть?
 [task,jvm,jmm]
-`-Xmx` — общий лимит heap на процесс, `-Xss` — размер стека каждого потока. RSS процесса = heap + стеки всех потоков (`Xss * threads`) + Metaspace + code cache + direct buffers + native-библиотеки + структуры GC. Поэтому 3 ГБ RSS при `-Xmx 1 ГБ` вполне возможны: например, 100 потоков по 1 МБ дают 100 МБ только на стеки, плюс Metaspace/direct/native. Для диагностики: NMT (`-XX:NativeMemoryTracking=summary`, `jcmd VM.native_memory`), `pmap`, `jcmd GC.heap_info`.
+`-Xmx` — общий лимит heap на процесс, `-Xss` — размер стека каждого потока. RSS (Resident Set Size) — объём физической RAM, реально занимаемой процессом: затронутые страницы heap, стеки, Metaspace, code cache, direct buffers, native-память и mmap, а не всё зарезервированное адресное пространство. RSS = heap + стеки всех потоков (`Xss * threads`) + Metaspace + code cache + direct buffers + native-библиотеки + структуры GC. Поэтому 3 ГБ RSS при `-Xmx 1 ГБ` вполне возможны: например, 100 потоков по 1 МБ дают 100 МБ только на стеки, плюс Metaspace/direct/native. Для диагностики: NMT (`-XX:NativeMemoryTracking=summary`, `jcmd VM.native_memory`), `pmap`, `jcmd GC.heap_info`.
 
 - Zipkin
 [buzzword]
@@ -3506,7 +3506,7 @@ The import allows the java programmer to access classes of a package without pac
 
 - Xss*N+Xmx - весь ли это объем памяти, занимаемый JVM?
 [jvm,jmm]
-Нет. `Xss * N` — резерв под стеки N потоков (не вся эта память обязана быть закоммичена), `Xmx` — только heap. Кроме них: Metaspace, code cache, direct buffers (NIO), структуры GC, JNI/native-библиотеки, mmap и сокеты. Поэтому RSS процесса может быть больше `Xmx`.
+Нет. `Xss * N` — резерв под стеки N потоков (не вся эта память обязана быть закоммичена), `Xmx` — только heap. Кроме них: Metaspace, code cache, direct buffers (NIO), структуры GC, JNI/native-библиотеки, mmap и сокеты. Поэтому RSS (физическая память процесса) может быть больше `Xmx`.
 
 - В чем отличие Spring MVC от Spring REST?
 [spring,rest]
