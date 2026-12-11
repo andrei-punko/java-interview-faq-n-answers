@@ -513,18 +513,20 @@ t.start();				            //Запуск потока
 </p>
 <p style="text-align:justify" tags="task,concurrency">
 <a href="#q-1262345143" id="q-1262345143" class="a-title">Написать и запустить поток, бесконечно печатающий в консоль строку</a><br/>
-<code>public CustomThread implements Runnable {
+<code>public class CustomThread implements Runnable {
     private final String str;
     public CustomThread(String str) {
         this.str = str;
     }
     @Override
     public void run() {
-           while(true) { System.out.println(str); }
+        while (true) {
+            System.out.println(str);
+        }
     }
 }
 ...
-CustomThread work = new CustomThread(“Hello!”);
+CustomThread work = new CustomThread("Hello!");
 Thread th = new Thread(work);
 th.start();
 </code>
@@ -648,24 +650,28 @@ Serializable класс содержит поле static final long serialVersio
 </p>
 <p style="text-align:justify" tags="db,jdbc">
 Драйвер JDBC обычно создается поставщиками СУБД. Их работа заключается в обработке JDBC-подключений и команд, поступающих от Java-приложения, и в генерации машинно-зависимых вызовов по отношению к БД.<br/>
-Драйвер должен быть загружен, при этом он регистрируется. Способы загрузки:<br/>
+Начиная с JDBC 4.0 (Java 6) драйвер, лежащий в classpath, обычно регистрируется автоматически через `META-INF/services/java.sql.Driver`; явный `Class.forName` нужен только для старых или не-compliant драйверов.<br/>
+Способы загрузки:<br/>
 • из командной строки:<br/>
-<code>java –D jdbc.drivers=mysql.Driver &lt;appClassName&gt;
+<code>java -Djdbc.drivers=com.mysql.cj.jdbc.Driver &lt;appClassName&gt;
 </code>
 • из программы:<br/>
-<code>Class.forName(“mysql.Driver”)
+<code>Class.forName("com.mysql.cj.jdbc.Driver"); // для MySQL Connector/J 8+; обычно не требуется
 </code>
-Т.е. мы явно указываем менеджеру драйверов, какой драйвер загружать. При этом jar с драйвером должен быть в classpath, либо явно указываться путь к jar. После загрузки драйвера можно работать с БД. Весь код работы с БД:<br/>
-<code>Class.forName(“mysql.Driver”);
-Connection connection = DriverManager.getConnection(&lt;dbUrl&gt;,&lt;login&gt;,&lt;password&gt;);
-Statement st = connection.createStatement();
-ResultSet rs = st.executeQuery(...);
-while (rs.next()) {
-    ...
+`-D` пишется без пробела; для старого MySQL Connector/J класс был `com.mysql.jdbc.Driver`.<br/>
+`DriverManager` при `getConnection` перебирает зарегистрированные драйверы и выбирает первый, чей `acceptsURL(url)` вернул `true`, поэтому важен корректный JDBC URL. Jar с драйвером должен быть в classpath.<br/>
+Код подключения:<br/>
+<code>String url = "jdbc:mysql://localhost:3306/mydb?serverTimezone=UTC";
+try (Connection connection = DriverManager.getConnection(url, user, password);
+     PreparedStatement st = connection.prepareStatement("SELECT ...")) {
+    try (ResultSet rs = st.executeQuery()) {
+        while (rs.next()) {
+            ...
+        }
+    }
 }
-rs.close();
-st.close();
 </code>
+JDBC URL, логин, пароль и класс драйвера зависят от СУБД.<br/>
 </p>
 <p style="text-align:justify" tags="db,jdbc">
 <a href="#q-2031057117" id="q-2031057117" class="a-title">Три вида Statement. Чем отличается Statement от PreparedStatement? Где сохраняется запрос после первого вызова PreparedStatement? Зачем нужен CallableStatement?</a><br/>
@@ -4970,11 +4976,19 @@ public static void main(String[] args) {
     private int id;
     private String name;
     private List&lt;Group&gt; groups;
+
+    public List&lt;Group&gt; getGroups() {
+        return groups;
+    }
 }
 
 class Group {
     private int userId;
     private String name;
+
+    public String getName() {
+        return name;
+    }
 }
 
 public class Test {
@@ -4987,9 +5001,9 @@ public class Test {
 Решение:<br/>
 <code>public List&lt;User&gt; foo(Stream&lt;User&gt; usersStream) {
     return usersStream
-            .filter(user -&gt; user.groups.stream()
+            .filter(user -&gt; user.getGroups() != null && user.getGroups().stream()
                     .map(Group::getName)
-                    .anyMatch(s -&gt; s.startsWith("A"))
+                    .anyMatch(s -&gt; s != null && s.startsWith("А")) // кириллическая А
             )
             .toList();
 </code>
@@ -5685,6 +5699,13 @@ In practice, methods are not compiled the first time they are called. For each m
     }
 }
 </code>
+Ответ:<br/>
+= Выведется `100000` и `100000`. Оба инкремента находятся внутри `synchronized (LOCK)`, поэтому обновления не теряются; `CountDownLatch.await()` даёт happens-before: изменения, сделанные до `countDown()`, видны после `await()`.<br/>
+= Без `synchronized` возможна гонка: `counter1++`/`counter2++` не атомарны (read-modify-write), итог будет меньше `100000` и может различаться между запусками. Альтернативы — `AtomicInteger`/`LongAdder`.<br/>
+= `CountDownLatch` создаётся со счётчиком `tasksCount`; каждая задача вызывает `countDown()`, а `await()` блокирует main, пока счётчик не станет 0. Latch одноразовый; для повторного использования нужен `CyclicBarrier`/`Phaser`.<br/>
+= Стек потоков: у каждого потока пула свой стек с фреймами и локальными переменными; `counter1`/`counter2` — статические поля в heap, поэтому они общие для всех потоков и требуют синхронизации.<br/>
+= `final String LOCK = "lock"` — плохой объект блокировки: строковый литерал интернируется, и другой код может синхронизироваться на том же объекте. Лучше `private static final Object LOCK = new Object();`.<br/>
+= `System.exit(0)` завершает JVM, поэтому пул не закрывается; в реальном коде нужен `executor.shutdown()`/try-with-resources (`ExecutorService` реализует `AutoCloseable` с Java 19).<br/>
 </p>
 <p style="text-align:justify" tags="task">
 <a href="#q196083857" id="q196083857" class="a-title">Код-ревью - рассказать свои мысли о данном коде:</a><br/>
@@ -5765,10 +5786,17 @@ public class PaymentService {
     }
 }
 </code>
-В ходе обсуждения вопросы:<br/>
-= почему инжект через конструктор - это хорошо?<br/>
-= всегда ли будет отправлена нотификация в notificationRestClient.notify()?<br/>
-= вопрос об экстернализации конфигурации<br/>
+Разбор:<br/>
+= Инъекция через конструктор: зависимости можно сделать `final`, ошибки видны на старте, класс проще тестировать. Здесь используется field injection.<br/>
+= `new NotificationRestClient()` и `new CbrRestClient()` создаются вручную: их нельзя подменить в тестах и сконфигурировать. Нужно сделать Spring-бинами, а URL/таймауты/retry вынести в properties.<br/>
+= Экстернализация конфигурации: URL ЦБ, URL/таймауты/retry нотификаций, пороги и ставки комиссий, логины и секреты не должны быть захардкожены. Их выносят в `application.yml`/properties, читают через `@ConfigurationProperties`/`@Value`, переопределяют через переменные окружения и профили; секреты хранят в vault/secret manager, а не в git. В тестах конфигурацию подменяют.<br/>
+= Вызов ЦБ внутри `@Transactional` держит соединение и транзакцию на время сетевого запроса. Курс лучше получить до транзакции и закэшировать; задать timeout/retry.<br/>
+= `getRates().get(currency.getCode())` может вернуть `null`; `userRepository.findUserById(userId).get()` — `Optional.get()` без проверки; `SecurityContext...getPrincipal()` может быть не `Long`. Нужны проверки/`orElseThrow`.<br/>
+= `double`/`Double` для денег — плохо: используйте `BigDecimal`; добавьте валидацию суммы, валюты и получателя.<br/>
+= Комиссии: условия `&gt; 1000` и `&gt; 5000` пересекаются, поэтому для суммы больше 5000 создаются две комиссии, а ровно на 1000/5000 — ни одной. Нужны непересекающиеся диапазоны (`else if`) или таблица ставок.<br/>
+= `Fee` — нестатический inner-класс с `@Entity`, без `@Id`. Его нужно вынести в отдельный entity-класс и добавить идентификатор.<br/>
+= Перевод денег фактически не выполняется: нет списания у отправителя и зачисления получателю, только сохранение Payment/Fee. Нет идемпотентности — повторный запрос создаст второй платёж.<br/>
+= Нотификация вызывается внутри транзакции и после записи: при откате транзакции уведомление уже может уйти. Лучше отправлять после коммита (after-commit event/outbox), а `catch (Throwable)` заменить на обработку конкретных исключений с логом и retry.<br/>
 </p>
 <p style="text-align:justify" tags="spring,transactions,task">
 <a href="#q-618486771" id="q-618486771" class="a-title">Рассказать, что будет при вызове ServiceA.doIt() и откатится ли транзакция?</a><br/>
@@ -6100,12 +6128,17 @@ Spring вначале вызывает конструктор по умолча�
 <a href="#q-58501757" id="q-58501757" class="a-title">Как в коде указать уровень изоляции транзакции программно, а не через аннотацию?</a><br/>
 <a href="https://habr.com/ru/companies/otus/articles/431508">https://habr.com/ru/companies/otus/articles/431508</a><br/>
 Можно использовать transactionTemplate в Spring:<br/>
-<code>var template = new TransactionTemplate(transactionManager);
-template.setIsolationLevel(TransactionDefinition.ISOLATION_READ_UNCOMMITTED);   // указываем уровень изоляции
-template.setTimeout(30);    // указываем таймаут 30 секунд
-var result = transactionTemplate.execute(new TransactionCallback() {
-    ...
+<code>TransactionTemplate template = new TransactionTemplate(transactionManager);
+template.setIsolationLevel(TransactionDefinition.ISOLATION_READ_UNCOMMITTED);   // уровень изоляции
+template.setTimeout(30);    // таймаут 30 секунд
+var result = template.execute(status -&gt; {
+    // бизнес-логика
+    return null;
 });
+// если результат не нужен:
+// template.executeWithoutResult(status -&gt; {
+//     // бизнес-логика
+// });
 </code>
 </p>
 <p style="text-align:justify" tags="docker">

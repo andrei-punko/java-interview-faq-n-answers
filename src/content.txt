@@ -488,18 +488,20 @@ t.start();				            //Запуск потока
 * Написать и запустить поток, бесконечно печатающий в консоль строку
 [task,concurrency]
 ```
-public CustomThread implements Runnable {
+public class CustomThread implements Runnable {
     private final String str;
     public CustomThread(String str) {
         this.str = str;
     }
     @Override
     public void run() {
-           while(true) { System.out.println(str); }
+        while (true) {
+            System.out.println(str);
+        }
     }
 }
 ...
-CustomThread work = new CustomThread(“Hello!”);
+CustomThread work = new CustomThread("Hello!");
 Thread th = new Thread(work);
 th.start();
 ```
@@ -617,27 +619,31 @@ https://ru.wikipedia.org/wiki/%D0%A2%D1%80%D0%B0%D0%BD%D0%B7%D0%B0%D0%BA%D1%86%D
 • Чтение полученных результатов из БД и использование их в программе
 
 Драйвер JDBC обычно создается поставщиками СУБД. Их работа заключается в обработке JDBC-подключений и команд, поступающих от Java-приложения, и в генерации машинно-зависимых вызовов по отношению к БД.
-Драйвер должен быть загружен, при этом он регистрируется. Способы загрузки:
+Начиная с JDBC 4.0 (Java 6) драйвер, лежащий в classpath, обычно регистрируется автоматически через `META-INF/services/java.sql.Driver`; явный `Class.forName` нужен только для старых или не-compliant драйверов.
+Способы загрузки:
 • из командной строки:
 ```
-java –D jdbc.drivers=mysql.Driver <appClassName>
+java -Djdbc.drivers=com.mysql.cj.jdbc.Driver <appClassName>
 ```
 • из программы:
 ```
-Class.forName(“mysql.Driver”)
+Class.forName("com.mysql.cj.jdbc.Driver"); // для MySQL Connector/J 8+; обычно не требуется
 ```
-Т.е. мы явно указываем менеджеру драйверов, какой драйвер загружать. При этом jar с драйвером должен быть в classpath, либо явно указываться путь к jar. После загрузки драйвера можно работать с БД. Весь код работы с БД:
+`-D` пишется без пробела; для старого MySQL Connector/J класс был `com.mysql.jdbc.Driver`.
+`DriverManager` при `getConnection` перебирает зарегистрированные драйверы и выбирает первый, чей `acceptsURL(url)` вернул `true`, поэтому важен корректный JDBC URL. Jar с драйвером должен быть в classpath.
+Код подключения:
 ```
-Class.forName(“mysql.Driver”);
-Connection connection = DriverManager.getConnection(<dbUrl>,<login>,<password>);
-Statement st = connection.createStatement();
-ResultSet rs = st.executeQuery(...);
-while (rs.next()) {
-    ...
+String url = "jdbc:mysql://localhost:3306/mydb?serverTimezone=UTC";
+try (Connection connection = DriverManager.getConnection(url, user, password);
+     PreparedStatement st = connection.prepareStatement("SELECT ...")) {
+    try (ResultSet rs = st.executeQuery()) {
+        while (rs.next()) {
+            ...
+        }
+    }
 }
-rs.close();
-st.close();
 ```
+JDBC URL, логин, пароль и класс драйвера зависят от СУБД.
 
 * Три вида Statement. Чем отличается Statement от PreparedStatement? Где сохраняется запрос после первого вызова PreparedStatement? Зачем нужен CallableStatement?
 [db,jdbc]
@@ -4817,11 +4823,19 @@ class User {
     private int id;
     private String name;
     private List<Group> groups;
+
+    public List<Group> getGroups() {
+        return groups;
+    }
 }
 
 class Group {
     private int userId;
     private String name;
+
+    public String getName() {
+        return name;
+    }
 }
 
 public class Test {
@@ -4835,9 +4849,9 @@ public class Test {
 ```
 public List<User> foo(Stream<User> usersStream) {
     return usersStream
-            .filter(user -> user.groups.stream()
+            .filter(user -> user.getGroups() != null && user.getGroups().stream()
                     .map(Group::getName)
-                    .anyMatch(s -> s.startsWith("A"))
+                    .anyMatch(s -> s != null && s.startsWith("А")) // кириллическая А
             )
             .toList();
 ```
@@ -5490,6 +5504,13 @@ public class Increment {
     }
 }
 ```
+Ответ:
+= Выведется `100000` и `100000`. Оба инкремента находятся внутри `synchronized (LOCK)`, поэтому обновления не теряются; `CountDownLatch.await()` даёт happens-before: изменения, сделанные до `countDown()`, видны после `await()`.
+= Без `synchronized` возможна гонка: `counter1++`/`counter2++` не атомарны (read-modify-write), итог будет меньше `100000` и может различаться между запусками. Альтернативы — `AtomicInteger`/`LongAdder`.
+= `CountDownLatch` создаётся со счётчиком `tasksCount`; каждая задача вызывает `countDown()`, а `await()` блокирует main, пока счётчик не станет 0. Latch одноразовый; для повторного использования нужен `CyclicBarrier`/`Phaser`.
+= Стек потоков: у каждого потока пула свой стек с фреймами и локальными переменными; `counter1`/`counter2` — статические поля в heap, поэтому они общие для всех потоков и требуют синхронизации.
+= `final String LOCK = "lock"` — плохой объект блокировки: строковый литерал интернируется, и другой код может синхронизироваться на том же объекте. Лучше `private static final Object LOCK = new Object();`.
+= `System.exit(0)` завершает JVM, поэтому пул не закрывается; в реальном коде нужен `executor.shutdown()`/try-with-resources (`ExecutorService` реализует `AutoCloseable` с Java 19).
 
 - Код-ревью - рассказать свои мысли о данном коде:
 [task]
@@ -5571,10 +5592,17 @@ public class PaymentService {
     }
 }
 ```
-В ходе обсуждения вопросы:
-= почему инжект через конструктор - это хорошо?
-= всегда ли будет отправлена нотификация в notificationRestClient.notify()?
-= вопрос об экстернализации конфигурации
+Разбор:
+= Инъекция через конструктор: зависимости можно сделать `final`, ошибки видны на старте, класс проще тестировать. Здесь используется field injection.
+= `new NotificationRestClient()` и `new CbrRestClient()` создаются вручную: их нельзя подменить в тестах и сконфигурировать. Нужно сделать Spring-бинами, а URL/таймауты/retry вынести в properties.
+= Экстернализация конфигурации: URL ЦБ, URL/таймауты/retry нотификаций, пороги и ставки комиссий, логины и секреты не должны быть захардкожены. Их выносят в `application.yml`/properties, читают через `@ConfigurationProperties`/`@Value`, переопределяют через переменные окружения и профили; секреты хранят в vault/secret manager, а не в git. В тестах конфигурацию подменяют.
+= Вызов ЦБ внутри `@Transactional` держит соединение и транзакцию на время сетевого запроса. Курс лучше получить до транзакции и закэшировать; задать timeout/retry.
+= `getRates().get(currency.getCode())` может вернуть `null`; `userRepository.findUserById(userId).get()` — `Optional.get()` без проверки; `SecurityContext...getPrincipal()` может быть не `Long`. Нужны проверки/`orElseThrow`.
+= `double`/`Double` для денег — плохо: используйте `BigDecimal`; добавьте валидацию суммы, валюты и получателя.
+= Комиссии: условия `> 1000` и `> 5000` пересекаются, поэтому для суммы больше 5000 создаются две комиссии, а ровно на 1000/5000 — ни одной. Нужны непересекающиеся диапазоны (`else if`) или таблица ставок.
+= `Fee` — нестатический inner-класс с `@Entity`, без `@Id`. Его нужно вынести в отдельный entity-класс и добавить идентификатор.
+= Перевод денег фактически не выполняется: нет списания у отправителя и зачисления получателю, только сохранение Payment/Fee. Нет идемпотентности — повторный запрос создаст второй платёж.
+= Нотификация вызывается внутри транзакции и после записи: при откате транзакции уведомление уже может уйти. Лучше отправлять после коммита (after-commit event/outbox), а `catch (Throwable)` заменить на обработку конкретных исключений с логом и retry.
 
 - Рассказать, что будет при вызове ServiceA.doIt() и откатится ли транзакция?
 [spring,transactions,task]
@@ -5908,12 +5936,17 @@ Spring вначале вызывает конструктор по умолча�
 https://habr.com/ru/companies/otus/articles/431508
 Можно использовать transactionTemplate в Spring:
 ```
-var template = new TransactionTemplate(transactionManager);
-template.setIsolationLevel(TransactionDefinition.ISOLATION_READ_UNCOMMITTED);   // указываем уровень изоляции
-template.setTimeout(30);    // указываем таймаут 30 секунд
-var result = transactionTemplate.execute(new TransactionCallback() {
-    ...
+TransactionTemplate template = new TransactionTemplate(transactionManager);
+template.setIsolationLevel(TransactionDefinition.ISOLATION_READ_UNCOMMITTED);   // уровень изоляции
+template.setTimeout(30);    // таймаут 30 секунд
+var result = template.execute(status -> {
+    // бизнес-логика
+    return null;
 });
+// если результат не нужен:
+// template.executeWithoutResult(status -> {
+//     // бизнес-логика
+// });
 ```
 
 * Синтаксис Dockerfile-а
