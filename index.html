@@ -777,16 +777,17 @@ PreparedStatement по умолчанию возвращает FORWARD_ONLY/READ
 </p>
 <p style="text-align:justify" tags="xml">
 <a href="#q-812418645" id="q-812418645" class="a-title">Каким требованиям должен отвечать xml-документ, чтобы называться well-formed? В чём отличие между понятиями well-formed и valid? Xml namespace.</a><br/>
-Well-formed xml-документ соответствует всем правилам синтаксиса XML. Не well-formed не может считаться xml-документом. Правила well-formed документа:<br/>
-• Первая строка документа: &lt;?xml version="1.0(1.1)" encoding="UTF-8"?&gt;<br/>
-• Документ имеет один корневой элемент<br/>
-• Открывающему тегу соответствует закрывающий<br/>
-• Тег без тела: &lt;tag&gt;&lt;tag/&gt; или &lt;tag /&gt; или &lt;tag/&gt;<br/>
-• Спецсимволы определяются как ссылки по номеру символа в Юникод: &#160 = &nbsp;<br/>
+Well-formed XML соответствует правилам синтаксиса XML. Не well-formed документ не является XML. Основные требования:<br/>
+= XML-декларация не обязательна; если она есть, то должна быть первой строкой: `&lt;?xml version="1.0" encoding="UTF-8"?&gt;`;<br/>
+= ровно один корневой элемент;<br/>
+= теги правильно вложены и закрыты; пустой тег записывается как `&lt;tag/&gt;`;<br/>
+= имена тегов регистрозависимы; значения атрибутов — в кавычках, один атрибут не повторяется;<br/>
+= спецсимволы экранируются: `&lt;`, `&gt;`, `&amp;`, `&quot;`, `&apos;` или числовые ссылки `&#160;`; `&nbsp;` в XML не предопределён (это HTML-сущность);<br/>
+= неэкранированные `&` и `&lt;` недопустимы; комментарии не могут содержать `--`.<br/>
 </p>
 <p style="text-align:justify" tags="xml">
-Valid xml-документ – соответствует заранее определенным, но уже внешним правилам. Дополнительные правила нужны для минимизации кол-ва ошибок структуры и состава xml-документа. Правила хранятся в схемах; проверяет соответствие схеме - валидатор.<br/>
-Xml namespace – пространство имен xml. Синтаксис объявления: xmlns:prefix=”...”, где prefix – название пространства имен. Возможно объявление пространства имен по умолчанию: xmlns=”...”. Нельзя использовать зарезервированные пространства имен, начинающиеся с “xml”.<br/>
+Valid XML соответствует внешним правилам (DTD/XSD). Схема задаёт структуру, типы и ограничения; валидатор проверяет документ по схеме.<br/>
+XML namespace задаётся через `xmlns:prefix="..."` или `xmlns="..."` для пространства по умолчанию. Префикс `xml` зарезервирован.<br/>
 </p>
 <p style="text-align:justify" tags="xml">
 <a href="#q502427173" id="q502427173" class="a-title">Напишите well-formed xml-документ, содержащий информацию о трёх user’ах (ID user’а – атрибут, имя и отдел – вложенные элементы).</a><br/>
@@ -1766,12 +1767,12 @@ Spring - фреймворк, обеспечивает весомую подде�
 <p style="text-align:justify" tags="jpa">
 <a href="#q-1236980269" id="q-1236980269" class="a-title">Отличие cascade от orphanRemoval в JPA-аннотациях</a><br/>
 <a href="https://sysout.ru/kak-rabotaet-orphanremoval/">https://sysout.ru/kak-rabotaet-orphanremoval/</a><br/>
-Все каскады просто повторяют действие, выполняемое с родительской сущностью: они проделывают его также с дочерними сущностями.<br/>
-Об orphanRemoval:<br/>
-= orphanRemoval=true<br/>
-При удалении дочерней сущности из списка (в котором она содержится в родительской коллекции) она удаляется и из базы.<br/>
-= orphanRemoval=false<br/>
-При удалении дочерней сущности из списка (в котором она содержится в родительской коллекции), в базе запись остается. Просто его внешний ключ обнуляется, и больше дочерняя сущность не ссылается на родительскую.<br/>
+`cascade` определяет, какие операции с родителем повторять на детях: `PERSIST`, `MERGE`, `REMOVE`, `REFRESH`, `DETACH` или `ALL`. Он не управляет удалением ребёнка при удалении его из коллекции.<br/>
+`orphanRemoval` управляет именно «осиротевшими» сущностями:<br/>
+= `orphanRemoval=true` — при удалении ребёнка из коллекции или обнулении ссылки ребёнок удаляется из БД (delete orphan);<br/>
+= `orphanRemoval=false` — ребёнок остаётся в БД;<br/>
+= FK обнуляется только если ребёнок является owning side связи, FK nullable и Hibernate выполняет update. Для inverse-коллекции (`mappedBy`) удаление из коллекции само по себе ничего не меняет — нужно синхронизировать owning side;<br/>
+= `orphanRemoval=true` не заменяет `cascade=REMOVE` для всех сценариев и может привести к неожиданным удалениям.<br/>
 </p>
 <p style="text-align:justify" tags="design">
 <a href="#q1941481502" id="q1941481502" class="a-title">У вас stateless сервисы? Почему?</a><br/>
@@ -2556,9 +2557,10 @@ To choose appropriate GC we need to track memory consumption of live application
 <p style="text-align:justify" tags="jpa">
 <a href="#q-88656494" id="q-88656494" class="a-title">Как работает lazy в jpa под капотом?</a><br/>
 <a href="https://stackoverflow.com/questions/2990799/difference-between-fetchtype-lazy-and-eager-in-java-persistence-api">https://stackoverflow.com/questions/2990799/difference-between-fetchtype-lazy-and-eager-in-java-persistence-api</a><br/>
-FetchType.LAZY = fetch when needed<br/>
-FetchType.EAGER = fetch immediately<br/>
-This is implemented by creating a Proxy around the List (or Set). So for your lazy collections, the concrete types are not ArrayList and HashSet, but PersistentSet and PersistentList (or PersistentBag).<br/>
+`FetchType.LAZY` — загрузка при первом обращении, `EAGER` — сразу.<br/>
+= Для to-one связей Hibernate создаёт прокси-наследник сущности (`HibernateProxy`); обращение к `getId()` обычно не инициализирует прокси, обращение к другим полям — инициализирует.<br/>
+= Для to-many коллекций используется обёртка `PersistentBag`/`PersistentSet`/`PersistentList`, а не `ArrayList`/`HashSet`; она инициализируется при доступе.<br/>
+= Вне открытой сессии обращение к lazy-полю даёт `LazyInitializationException`. Решения: fetch join, `@EntityGraph`, `@BatchSize`, DTO-проекции; Open Session in View — с осторожностью.<br/>
 </p>
 <p style="text-align:justify" tags="hibernate">
 <a href="#q-1330673994" id="q-1330673994" class="a-title">Проблема N+1</a><br/>
@@ -3179,7 +3181,7 @@ Imagine that the shared object is initially stored in main memory. A thread runn
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q1374766872" id="q1374766872" class="a-title">Как работает магия Spring Data?</a><br/>
-Как я это понимаю: Spring парсит названия методов и анализирует JPA классы; при наличии соответствующих полей - создает прокси инстанс с нужными методами, внутри которых производит вызовы соответствующих SQL-запросов<br/>
+Spring Data при старте создаёт реализацию репозитория (прокси) для вашего интерфейса: анализирует generic-тип, имя метода (query derivation: `findByName` → `where name = ?`), `@Query`, сортировку/пагинацию. Базовые CRUD-методы берутся из `SimpleJpaRepository`, а запросы строятся через `JpaQueryLookupStrategy`. Для сложных случаев используют `@Query`, Specifications/Criteria или кастомную реализацию. Это не генерация SQL на каждый вызов «с нуля», а метаданные и прокси, созданные при старте.<br/>
 </p>
 <p style="text-align:justify" tags="hibernate">
 <a href="#q-485218691" id="q-485218691" class="a-title">Понимание устройства ORM-фреймворков</a><br/>
@@ -5914,13 +5916,23 @@ LinkedList используется если необходимо произво
 Теперь от меня: как обычно, нет нормального примера из практики, в котором LinkedList давал бы преимущество по сравнению с ArrayList.<br/>
 </p>
 <p style="text-align:justify" tags="buzzword">
-<a href="#q-2091121453" id="q-2091121453" class="a-title">Что такое Statefull policy?</a><br/>
+<a href="#q-591414605" id="q-591414605" class="a-title">Что такое Stateful policy?</a><br/>
 <a href="https://www.arubanetworks.com/techdocs/ArubaOS_73_Web_Help/Content/mas_guides/roles_and_policies/Policies.htm">https://www.arubanetworks.com/techdocs/ArubaOS_73_Web_Help/Content/mas_guides/roles_and_policies/Policies.htm</a><br/>
-It's about "stateful firewall policy", when firewall "keeps track of the state of network connections such as TCP streams and UDP communication that hit the firewall. The firewall distinguishes the legitimate packets for different types of connections and allows only those packets that match a known active connection."<br/>
+Stateful policy — политика, которая хранит состояние соединения/сессии между отдельными пакетами или запросами. Пример: stateful firewall ведёт таблицу соединений (TCP state, NAT) и разрешает ответный трафик для уже установленного соединения; stateless firewall проверяет каждый пакет независимо. В микросервисах stateful-сервис хранит состояние пользователя/сессии, что усложняет горизонтальное масштабирование; stateless предпочтительнее.<br/>
 </p>
 <p style="text-align:justify" tags="db,task">
 <a href="#q1293948843" id="q1293948843" class="a-title">Как транспонировать матрицу в БД?</a><br/>
-Использовать оператор PIVOT (T-SQL) или функцию crosstab() (в PostgreSQL)<br/>
+В реляционной таблице нет фиксированного порядка колонок, поэтому транспонирование — это pivot: значения строк становятся колонками.<br/>
+= PostgreSQL: `crosstab()` из расширения `tablefunc` или агрегаты с `FILTER`/`CASE`;<br/>
+= SQL Server: `PIVOT`/`UNPIVOT`;<br/>
+= Oracle: `PIVOT`/`UNPIVOT`.<br/>
+Пример PostgreSQL:<br/>
+<code>SELECT * FROM crosstab(
+  'SELECT row_key, col_key, value FROM matrix ORDER BY 1,2'
+) AS ct(row_key text, col1 int, col2 int, col3 int);
+</code>
+`ct` — это произвольное имя (alias) для таблицы, которую возвращает `crosstab()`, а не сокращение. PostgreSQL для функций, возвращающих `record`, требует явно перечислить колонки и типы в `AS ct(...)`; вместо `ct` можно использовать любое другое имя, например `AS t(...)`.<br/>
+Если набор колонок динамический, нужен динамический SQL или pivot на стороне приложения.<br/>
 </p>
 <p style="text-align:justify" tags="algorithms">
 <a href="#q256217465" id="q256217465" class="a-title">Cравнить сортировки quicksort (быстрая) и mergesort (слиянием), какая чаще используется? Что такое внешняя сортировка и какая из них - внешняя?</a><br/>
@@ -6062,7 +6074,7 @@ int[] converted = Arrays.stream(array).mapToInt(value -&gt; value).toArray();
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q2072039957" id="q2072039957" class="a-title">Для чего нужны профайлы в Spring?</a><br/>
-Для того, чтобы включать/выключать какую-то определенную часть приложения<br/>
+Spring profiles позволяют включать разные бины и настройки для окружений (dev/test/prod). Профиль задаётся через `spring.profiles.active`, `@ActiveProfiles` в тестах или `application-dev.yml`; бины помечаются `@Profile("dev")`. Это удобно для разных datasource, mock-бинов и фича-флагов, но секреты всё равно хранят вне профилей (env/vault).<br/>
 </p>
 <p style="text-align:justify" tags="db">
 <a href="#q-1296808257" id="q-1296808257" class="a-title">Как обеспечивается сохранность информации при падении одной из нод базы данных?</a><br/>

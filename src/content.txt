@@ -752,15 +752,16 @@ try {
 
 * Каким требованиям должен отвечать xml-документ, чтобы называться well-formed? В чём отличие между понятиями well-formed и valid? Xml namespace.
 [xml]
-Well-formed xml-документ соответствует всем правилам синтаксиса XML. Не well-formed не может считаться xml-документом. Правила well-formed документа:
-• Первая строка документа: <?xml version="1.0(1.1)" encoding="UTF-8"?>
-• Документ имеет один корневой элемент
-• Открывающему тегу соответствует закрывающий
-• Тег без тела: <tag><tag/> или <tag /> или <tag/>
-• Спецсимволы определяются как ссылки по номеру символа в Юникод: &#160 = &nbsp;
+Well-formed XML соответствует правилам синтаксиса XML. Не well-formed документ не является XML. Основные требования:
+= XML-декларация не обязательна; если она есть, то должна быть первой строкой: `<?xml version="1.0" encoding="UTF-8"?>`;
+= ровно один корневой элемент;
+= теги правильно вложены и закрыты; пустой тег записывается как `<tag/>`;
+= имена тегов регистрозависимы; значения атрибутов — в кавычках, один атрибут не повторяется;
+= спецсимволы экранируются: `&lt;`, `&gt;`, `&amp;`, `&quot;`, `&apos;` или числовые ссылки `&#160;`; `&nbsp;` в XML не предопределён (это HTML-сущность);
+= неэкранированные `&` и `<` недопустимы; комментарии не могут содержать `--`.
 
-Valid xml-документ – соответствует заранее определенным, но уже внешним правилам. Дополнительные правила нужны для минимизации кол-ва ошибок структуры и состава xml-документа. Правила хранятся в схемах; проверяет соответствие схеме - валидатор.
-Xml namespace – пространство имен xml. Синтаксис объявления: xmlns:prefix=”...”, где prefix – название пространства имен. Возможно объявление пространства имен по умолчанию: xmlns=”...”. Нельзя использовать зарезервированные пространства имен, начинающиеся с “xml”.
+Valid XML соответствует внешним правилам (DTD/XSD). Схема задаёт структуру, типы и ограничения; валидатор проверяет документ по схеме.
+XML namespace задаётся через `xmlns:prefix="..."` или `xmlns="..."` для пространства по умолчанию. Префикс `xml` зарезервирован.
 
 * Напишите well-formed xml-документ, содержащий информацию о трёх user’ах (ID user’а – атрибут, имя и отдел – вложенные элементы).
 [xml]
@@ -1731,12 +1732,12 @@ Spring - фреймворк, обеспечивает весомую подде�
 - отличие cascade от orphanRemoval в JPA-аннотациях
 [jpa]
 https://sysout.ru/kak-rabotaet-orphanremoval/
-Все каскады просто повторяют действие, выполняемое с родительской сущностью: они проделывают его также с дочерними сущностями.
-Об orphanRemoval:
-= orphanRemoval=true
-При удалении дочерней сущности из списка (в котором она содержится в родительской коллекции) она удаляется и из базы.
-= orphanRemoval=false
-При удалении дочерней сущности из списка (в котором она содержится в родительской коллекции), в базе запись остается. Просто его внешний ключ обнуляется, и больше дочерняя сущность не ссылается на родительскую.
+`cascade` определяет, какие операции с родителем повторять на детях: `PERSIST`, `MERGE`, `REMOVE`, `REFRESH`, `DETACH` или `ALL`. Он не управляет удалением ребёнка при удалении его из коллекции.
+`orphanRemoval` управляет именно «осиротевшими» сущностями:
+= `orphanRemoval=true` — при удалении ребёнка из коллекции или обнулении ссылки ребёнок удаляется из БД (delete orphan);
+= `orphanRemoval=false` — ребёнок остаётся в БД;
+= FK обнуляется только если ребёнок является owning side связи, FK nullable и Hibernate выполняет update. Для inverse-коллекции (`mappedBy`) удаление из коллекции само по себе ничего не меняет — нужно синхронизировать owning side;
+= `orphanRemoval=true` не заменяет `cascade=REMOVE` для всех сценариев и может привести к неожиданным удалениям.
 
 - у вас stateless сервисы? Почему?
 [design]
@@ -2517,9 +2518,10 @@ SELECT SUM(amt) FROM Orders WHERE odate BETWEEN '2016-01-01' and '2016-12-31';
 - как работает lazy в jpa под капотом?
 [jpa]
 https://stackoverflow.com/questions/2990799/difference-between-fetchtype-lazy-and-eager-in-java-persistence-api
-FetchType.LAZY = fetch when needed
-FetchType.EAGER = fetch immediately
-This is implemented by creating a Proxy around the List (or Set). So for your lazy collections, the concrete types are not ArrayList and HashSet, but PersistentSet and PersistentList (or PersistentBag).
+`FetchType.LAZY` — загрузка при первом обращении, `EAGER` — сразу.
+= Для to-one связей Hibernate создаёт прокси-наследник сущности (`HibernateProxy`); обращение к `getId()` обычно не инициализирует прокси, обращение к другим полям — инициализирует.
+= Для to-many коллекций используется обёртка `PersistentBag`/`PersistentSet`/`PersistentList`, а не `ArrayList`/`HashSet`; она инициализируется при доступе.
+= Вне открытой сессии обращение к lazy-полю даёт `LazyInitializationException`. Решения: fetch join, `@EntityGraph`, `@BatchSize`, DTO-проекции; Open Session in View — с осторожностью.
 
 - проблема N+1
 [hibernate]
@@ -3091,7 +3093,7 @@ Imagine that the shared object is initially stored in main memory. A thread runn
 
 - как работает магия Spring Data?
 [spring]
-как я это понимаю: Spring парсит названия методов и анализирует JPA классы; при наличии соответствующих полей - создает прокси инстанс с нужными методами, внутри которых производит вызовы соответствующих SQL-запросов
+Spring Data при старте создаёт реализацию репозитория (прокси) для вашего интерфейса: анализирует generic-тип, имя метода (query derivation: `findByName` → `where name = ?`), `@Query`, сортировку/пагинацию. Базовые CRUD-методы берутся из `SimpleJpaRepository`, а запросы строятся через `JpaQueryLookupStrategy`. Для сложных случаев используют `@Query`, Specifications/Criteria или кастомную реализацию. Это не генерация SQL на каждый вызов «с нуля», а метаданные и прокси, созданные при старте.
 
 - понимание устройства ORM-фреймворков
 [hibernate]
@@ -5720,14 +5722,25 @@ LinkedList используется если необходимо произво
 "Пожалуй единственным плюсом LinkedList является константное временя добавления/удаления при использовании итератора, что можно использовать для оптимизации производительности".
 Теперь от меня: как обычно, нет нормального примера из практики, в котором LinkedList давал бы преимущество по сравнению с ArrayList.
 
-* Что такое Statefull policy?
+* Что такое Stateful policy?
 [buzzword]
 https://www.arubanetworks.com/techdocs/ArubaOS_73_Web_Help/Content/mas_guides/roles_and_policies/Policies.htm
-It's about "stateful firewall policy", when firewall "keeps track of the state of network connections such as TCP streams and UDP communication that hit the firewall. The firewall distinguishes the legitimate packets for different types of connections and allows only those packets that match a known active connection."
+Stateful policy — политика, которая хранит состояние соединения/сессии между отдельными пакетами или запросами. Пример: stateful firewall ведёт таблицу соединений (TCP state, NAT) и разрешает ответный трафик для уже установленного соединения; stateless firewall проверяет каждый пакет независимо. В микросервисах stateful-сервис хранит состояние пользователя/сессии, что усложняет горизонтальное масштабирование; stateless предпочтительнее.
 
 * Как транспонировать матрицу в БД?
 [db,task]
-Использовать оператор PIVOT (T-SQL) или функцию crosstab() (в PostgreSQL)
+В реляционной таблице нет фиксированного порядка колонок, поэтому транспонирование — это pivot: значения строк становятся колонками.
+= PostgreSQL: `crosstab()` из расширения `tablefunc` или агрегаты с `FILTER`/`CASE`;
+= SQL Server: `PIVOT`/`UNPIVOT`;
+= Oracle: `PIVOT`/`UNPIVOT`.
+Пример PostgreSQL:
+```
+SELECT * FROM crosstab(
+  'SELECT row_key, col_key, value FROM matrix ORDER BY 1,2'
+) AS ct(row_key text, col1 int, col2 int, col3 int);
+```
+`ct` — это произвольное имя (alias) для таблицы, которую возвращает `crosstab()`, а не сокращение. PostgreSQL для функций, возвращающих `record`, требует явно перечислить колонки и типы в `AS ct(...)`; вместо `ct` можно использовать любое другое имя, например `AS t(...)`.
+Если набор колонок динамический, нужен динамический SQL или pivot на стороне приложения.
 
 * Cравнить сортировки quicksort (быстрая) и mergesort (слиянием), какая чаще используется? Что такое внешняя сортировка и какая из них - внешняя?
 [algorithms]
@@ -5871,7 +5884,7 @@ int[] converted = Arrays.stream(array).mapToInt(value -> value).toArray();
 
 * Для чего нужны профайлы в Spring?
 [spring]
-Для того, чтобы включать/выключать какую-то определенную часть приложения
+Spring profiles позволяют включать разные бины и настройки для окружений (dev/test/prod). Профиль задаётся через `spring.profiles.active`, `@ActiveProfiles` в тестах или `application-dev.yml`; бины помечаются `@Profile("dev")`. Это удобно для разных datasource, mock-бинов и фича-флагов, но секреты всё равно хранят вне профилей (env/vault).
 
 * Как обеспечивается сохранность информации при падении одной из нод базы данных?
 [db]
