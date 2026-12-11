@@ -4190,7 +4190,10 @@ public interface TaskScheduler {
 
 - Привести примеры Immutable-классов в JDK
 [core]
-Immutable-обёртки примитивов: Byte, Short, Integer, Long, Float, Double, Character, Boolean; также String, BigInteger, BigDecimal, LocalDate/LocalDateTime, UUID, Optional. BigInteger/BigDecimal — immutable-числа произвольной точности, а не обёртки примитивов.
+Immutable-классы в JDK:
+= обёртки примитивов: Byte, Short, Integer, Long, Float, Double, Character, Boolean;
+= другие immutable-классы (не обёртки): String, BigInteger, BigDecimal, LocalDate/LocalDateTime, UUID, Optional.
+BigInteger/BigDecimal — immutable-числа произвольной точности.
 
 - Какие нормальные формы знаешь?
 [db,buzzword]
