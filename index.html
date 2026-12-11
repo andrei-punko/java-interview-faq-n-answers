@@ -600,7 +600,7 @@ Deadlock – взаимная блокировка потоков: два пот
 Возможна “частичная” сериализация при помощи интерфейса Externalizable, который добавляет два метода: writeExternal, readExternal, позволяя попутно выполнить специфические действия. В этих методах сохранение и загрузку надо самому прописать “руками” в отличие от Serializable.<br/>
 Чтобы пометить поле класса, как несериализуемое, используется ключевое слово transient.<br/>
 Исключение UnmarshalException выбрасывается, когда RMI сервер не может восстановить сериализованный объект.<br/>
-Serializable класс содержит поле static final long serialVersionUID, обычно вычисляемое автоматически. Если мы изменили описание класса, значение автоматически рассчитываемого поля изменится. Хорошим тоном является объявление своего такого поля с заданием его значения.<br/>
+SerialVersionUID — не обязательное поле. Если его нет, JVM вычисляет значение по структуре класса; после изменения класса оно может измениться, и десериализация старого объекта упадёт с `InvalidClassException`. Явное `private static final long serialVersionUID` фиксирует версию класса.<br/>
 </p>
 <p style="text-align:justify" tags="db,transactions">
 <a href="#q-288604527" id="q-288604527" class="a-title">Транзакция. Распределенная транзакция</a><br/>
@@ -883,7 +883,7 @@ WHERE - определение, какие строки должны быть в
 GROUP BY - объединение строк с общими значениями в элементы меньшего набора строк<br/>
 HAVING - определение, какие строки после GROUP BY должны быть выбраны<br/>
 ORDER BY - определение, какие столбцы используются для сортировки итогового набора данных<br/>
-Для ограничения кол-ва возвращаемых строк используются оконные функции ROW_NUMBER() и RANK()<br/>
+Для ограничения количества возвращаемых строк используется `LIMIT`/`FETCH FIRST`/`TOP` (зависит от СУБД). `ROW_NUMBER()`/`RANK()` — оконные функции для нумерации и ранжирования; чтобы получить TOP-N в группе, их применяют в подзапросе с фильтром `rn &lt;= N`.<br/>
 </p>
 <p style="text-align:justify" tags="sql">
 INSERT<br/>
@@ -1069,9 +1069,9 @@ ArrayList реализует интерфейс List и хранит элеме�
 Внутренний класс не может существовать без внешнего класса. Есть 4 типа:<br/>
 • Статические внутренние классы. Декларируются внутри основного класса и обозначаются ключевым словом static. Не имеют доступа к членам внешнего класса за исключением статических. Может содержать статические поля, методы и классы, в отличие от других типов внутренних классов<br/>
 • Внутренние классы. Декларируются внутри основного класса. В отличие от статических внутренних классов, имеют доступ к членам внешнего класса.<br/>
-• Локальные классы. Декларируются внутри методов основного класса. Могут быть использованы только внутри этих методов. Имеют доступ к членам внешнего класса. Имеют доступ как к локальным переменным, так и к параметрам метода при одном условии - переменные и параметры, используемые локальным классом, должны быть задекларированы final<br/>
+• Локальные классы. Декларируются внутри методов основного класса. Могут быть использованы только внутри этих методов. Имеют доступ к членам внешнего класса и к локальным переменным/параметрам метода; с Java 8 они должны быть effectively final (не обязаны быть объявлены `final`, если не меняются).<br/>
 • Анонимные (безымянные классы). Декларируются внутри методов основного класса. Могут быть использованы только внутри этих методов. В отличие от локальных классов, анонимные классы не имеют названия. Главное требование к анонимному классу - он должен наследовать существующий класс или реализовывать существующий интерфейс<br/>
-Последние 3 – не могут содержать определение (но могут наследовать) статических полей, методов и классов (кроме констант).<br/>
+С Java 16 ограничение на static-члены внутренних классов ослаблено (JEP 395); local/anonymous классы по-прежнему имеют ограничения. Константы (`static final` примитивы/строки) разрешены всегда.<br/>
 </p>
 <p style="text-align:justify" tags="core">
 <a href="#q195754271" id="q195754271" class="a-title">Autoboxing и unboxing. Принцип действия на примерах</a><br/>
@@ -1155,7 +1155,7 @@ Flush() — синхронизирует объекты сессии с БД и 
 Evict() — нужен для удаления объекта из кэша cессии<br/>
 Contains() — определяет, находится ли объект в кэше сессии<br/>
 Clear() — очищает весь кэш<br/>
-• Кэш второго уровня: привязан к объекту Session Factory. В конфигурационном файле включается использование кэша и указывается его поставщик. Популярные реализации: EHCache, OSCache, SwarmCache. Также надо сконфигурировать сам кэш и указать Hibernate-у, что кэшировать. Зависимости класса не кэшируются по умолчанию и должны указываться отдельно. Чтение из кэша 2го уровня происходит, если объект не был найден в кэше первого уровня<br/>
+• Кэш второго уровня: привязан к объекту Session Factory. В конфигурационном файле включается использование кэша и указывается его поставщик. Современные реализации: Ehcache 3, Caffeine/JCache, Infinispan, Hazelcast; OSCache/SwarmCache — legacy. Также надо сконфигурировать сам кэш и указать Hibernate-у, что кэшировать. Зависимости класса не кэшируются по умолчанию и должны указываться отдельно. Чтение из кэша 2го уровня происходит, если объект не был найден в кэше первого уровня<br/>
 • Кэш запросов, также как и кэш 2го уровня по умолчанию отключен. Похож на кэш второго уровня: тоже реализован как Map, только у того ключом выступает идентификатор объекта, а у этого – совокупность параметров запроса. Сами данные – это идентификаторы объектов, соответствующих совокупности критериев запроса. Поэтому – кэш запросов рационально использовать с кэшем второго уровня<br/>
 Для контроля кэширования рекомендуется включать логгирование запросов.<br/>
 </p>
@@ -1358,11 +1358,14 @@ JPA (Java Persistence API) – API для объектно-реляционно�
 • Поддерживает платформенно-независимый язык запросов (JPQL)<br/>
 • Генерация DDL (Data Definition Language) для сущностей<br/>
 POJO (Plain Old Java Object) – простой Java-объект, не унаследованный от какого-то специфического объекта и не реализующий интерфейсов больше тех, что нужны для бизнес-модели. Термин был придуман, как противопоставление EJB (Enterprise JavaBeans). Концепция POJO появилась как результат поиска путей облегчения и упрощения методов программирования.<br/>
-Требования к POJO-классу:<br/>
-• Должен иметь (хотя бы) пустой конструктор (public или protected)<br/>
-• Не может быть вложенным, интерфейсом или enum<br/>
-• Не может быть final и не должен содержать final поля/св-ва<br/>
-• Содержать хотя бы одно @Id поле<br/>
+POJO не имеет жёсткого набора требований: это простой Java-объект, не обязанный наследовать или реализовывать инфраструктурные классы. Он может быть final, иметь любые конструкторы и не содержать @Id.<br/>
+Требования JPA entity (это не требования POJO):<br/>
+= класс аннотирован `@Entity` и имеет `@Id`;<br/>
+= есть public/protected конструктор без аргументов;<br/>
+= класс не final, и поля/методы, участвующие в проксировании, не final;<br/>
+= это top-level класс, не enum и не интерфейс (non-static inner не подходит);<br/>
+= состояние доступно через поля или getters/setters;<br/>
+= класс реализует `Serializable`, если объект передаётся/хранится вне persistence context.<br/>
 </p>
 <p style="text-align:justify" tags="parsers">
 <a href="#q-221579335" id="q-221579335" class="a-title">Различия интерфейсов Transformer и Templates</a><br/>
@@ -1426,10 +1429,12 @@ SQL-инъекция (внедрение SQL-кода) – один из рас�
 • Экранирование части запроса (при помощи символа комментария)<br/>
 • Расщепление SQL-запроса, т.е. выполнение нескольких команд в одном запросе (разделение команд символом ;)<br/>
 Способы защиты от инъекций:<br/>
-• Фильтрация строковых параметров (кавычками)<br/>
-• Фильтрация целочисленных параметров (проверкой типа)<br/>
-• Усечение длины входных параметров запроса перед вызовом SQL-запроса<br/>
-• Использование параметризованных запросов (PreparedStatement)<br/>
+= Параметризованные запросы (`PreparedStatement`/bind-параметры) — основной способ: значения никогда не конкатенируются в SQL.<br/>
+= Для значений используйте bind-параметры и дополнительно проверяйте их по белому списку (allowlist): допустимый тип, длина, формат и диапазон. Пример: `role` может быть только `USER` или `ADMIN`, `age` — целое от 0 до 150.<br/>
+= Для имён таблиц, колонок и направления сортировки bind-параметры не работают. Не подставляйте их из запроса и не «экранируйте»: выбирайте значение из заранее заданного белого списка. Пример: `Map.of("name", "name", "date", "created_at")` — если ключа нет, возвращаем ошибку.<br/>
+= ORM/JPA Criteria/JPQL с bind-параметрами.<br/>
+= Минимальные привилегии пользователя БД, отдельные схемы/роли.<br/>
+= Экранирование кавычек и усечение длины — не самостоятельная защита; WAF, логирование и алерты — только дополнительный слой.<br/>
 </p>
 <p style="text-align:justify" tags="db">
 <a href="#q577186885" id="q577186885" class="a-title">Access plan</a><br/>
@@ -1593,7 +1598,7 @@ NewInstance() возвращает экземпляр этого класса, �
 <p style="text-align:justify" tags="security">
 <a href="#q2067208864" id="q2067208864" class="a-title">2-way SSL</a><br/>
 <a href="https://cheapsslsecurity.com/p/what-is-2-way-ssl-and-how-does-it-work/">https://cheapsslsecurity.com/p/what-is-2-way-ssl-and-how-does-it-work/</a><br/>
-Two way SSL is an SSL/TLS certificate where the client and server verify each other to communicate with each other securely.<br/>
+Двусторонний TLS (mTLS) — это режим TLS, при котором и клиент, и сервер предъявляют и проверяют сертификаты. Это не отдельный тип сертификата: используются обычные X.509-сертификаты, но сервер запрашивает клиентский сертификат и проверяет его цепочку/CN/SAN, а клиент проверяет серверный. Применяется для service-to-service, API-клиентов и zero-trust.<br/>
 </p>
 <p style="text-align:justify" tags="security">
 Here are the steps required for a 2 way SSL handshake process:<br/>
@@ -1807,12 +1812,12 @@ IoC (Inversion of Control) — общий принцип: управление �
 <a href="#q-275499667" id="q-275499667" class="a-title">Сервлетные фильтры</a><br/>
 <a href="https://java-online.ru/servlet-filter.xhtml">https://java-online.ru/servlet-filter.xhtml</a><br/>
 Сервлетный фильтр, в соответствии со спецификацией, это Java-код, пригодный для повторного использования и позволяющий преобразовать содержание HTTP-запросов, HTTP-ответов и информацию, содержащуюся в заголовках HTML. Сервлетный фильтр занимается предварительной обработкой запроса, прежде чем тот попадает в сервлет, и/или последующей обработкой ответа, исходящего из сервлета.<br/>
-Сервлетные фильтры могут :<br/>
-= перехватывать инициацию сервлета прежде, чем сервлет будет инициирован;<br/>
-= определить содержание запроса прежде, чем сервлет будет инициирован;<br/>
-= модифицировать заголовки и данные запроса, в которые упаковывается поступающий запрос;<br/>
-= модифицировать заголовки и данные ответа, в которые упаковывается получаемый ответ;<br/>
-= перехватывать инициацию сервлета после обращения к сервлету.<br/>
+Сервлетные фильтры могут:<br/>
+= оборачивать запрос/ответ на каждом запросе — до и после вызова сервлета;<br/>
+= определять содержимое запроса до попадания в сервлет;<br/>
+= модифицировать заголовки и данные запроса/ответа;<br/>
+= выполнять аутентификацию, авторизацию, логирование, сжатие, кэширование.<br/>
+У фильтра есть собственные `init()`/`destroy()`, но он не перехватывает `init()`/`destroy()` сервлета.<br/>
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q-1327049954" id="q-1327049954" class="a-title">Какими свойствами должен обладать класс Spring-бина?</a><br/>
@@ -2362,10 +2367,17 @@ Java -Xshare:off HelloWorld.java<br/>
 </p>
 <p style="text-align:justify" tags="task,design">
 <a href="#q-1266127497" id="q-1266127497" class="a-title">Предложить дизайн игры крестики-нолики</a><br/>
-Several VMs where each of them contains Docker image with spring-boot application inside. Requests goes through load balancer which forward them to VMs. In addition with could use some dashboard to display application metrics<br/>
-After when player notify server about intention to play, server looking for another player and create game, after that notified both players about game start.<br/>
-I think lobby creation isn't needed for such simple x-o game<br/>
-Interaction during game could be implemented by sending/retrieving players moves to/from server. In addition server collects games statistic and it could be displayed via some another service<br/>
+Модель:<br/>
+= `Board` 3x3, `Cell {EMPTY, X, O}`, `Player {X, O}`, `Move {player, row, col}`, `Game {id, board, currentPlayer, status, version}`.<br/>
+= `status`: `WAITING`, `IN_PROGRESS`, `X_WON`, `O_WON`, `DRAW`.<br/>
+Правила:<br/>
+= ход только в пустую клетку, `row`/`col` в диапазоне 0..2, только текущим игроком;<br/>
+= после хода проверить 8 выигрышных линий; если доска заполнена — `DRAW`;<br/>
+= запретить ходы после завершения игры; для повторов — идемпотентность по `moveId`.<br/>
+API:<br/>
+= `POST /games`, `POST /games/{id}/moves`, `GET /games/{id}`;<br/>
+= состояние хранить в БД/Redis; при нескольких инстансах — optimistic lock по `version` или сериализация по `gameId`; для уведомлений — WebSocket/SSE.<br/>
+Развёртывание (опционально): stateless-инстансы приложения + LB + Redis/БД, без sticky sessions.<br/>
 </p>
 <p style="text-align:justify" tags="task,sql">
 <a href="#q1224672742" id="q1224672742" class="a-title">Написать сиквел на использование оконной функции</a><br/>
@@ -2405,11 +2417,18 @@ To write several window functions into the same query, using the same window, yo
 </p>
 <p style="text-align:justify" tags="docker,security">
 <a href="#q-537598552" id="q-537598552" class="a-title">Как проверить Docker образ на секьюрность?</a><br/>
-При помощи сканирования специальными тулами<br/>
+= Сканировать образы в CI: Trivy, Grype, Docker Scout, Clair; блокировать сборку при critical/high.<br/>
+= Использовать минимальный базовый образ (distroless/alpine), multi-stage build, запуск не от root, read-only FS, не класть секреты в слои, добавить `.dockerignore`.<br/>
+= Подписывать образы (cosign), проверять подпись/провенанс, генерировать SBOM (Syft), регулярно обновлять base image и pin-версии.<br/>
+= Ограничивать capabilities, включать seccomp/AppArmor, network policies; не монтировать `docker.sock` в контейнер.<br/>
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q-532512857" id="q-532512857" class="a-title">Недостатки Spring Boot?</a><br/>
-Достаточно большое потребление ресурсов приложением, построенным на его основе<br/>
+= Большой startup footprint/RSS и долгий старт; для serverless/CLI может быть избыточен.<br/>
+= Магия auto-configuration: сложнее понять, откуда взялся бин; возможны конфликты стартеров и версий.<br/>
+= Быстрый рост зависимостей и размер fat jar; сложнее контролировать upgrade cadence.<br/>
+= Не всё легко настраивается; native/GraalVM требует AOT-hints.<br/>
+= Для небольших приложений — overkill; меньше явного контроля над контекстом, чем при ручной конфигурации.<br/>
 </p>
 <p style="text-align:justify" tags="db,buzzword">
 <a href="#q989751552" id="q989751552" class="a-title">Hot/cold DB storages</a><br/>
@@ -2681,6 +2700,7 @@ OAuth определяет четыре роли:<br/>
 </p>
 <p style="text-align:justify" tags="security">
 = Авторизационный сервер<br/>
+Аутентифицирует владельца ресурса и клиента, проверяет grant (authorization code, client credentials, refresh token), выпускает access/refresh-токены и публикует метаданные/JWKS. Часто это отдельный сервис (Keycloak, Okta, Auth0).<br/>
 </p>
 <p style="text-align:justify" tags="security">
 Порядок взаимодействия:<br/>
@@ -2969,17 +2989,17 @@ HTTP — протокол прикладного уровня; аналогич�
 <p style="text-align:justify" tags="hibernate">
 <a href="#q1996284049" id="q1996284049" class="a-title">Уровни кэша Hibernate, кэш запросов</a><br/>
 <a href="https://habr.com/ru/post/135176/">https://habr.com/ru/post/135176/</a><br/>
-Hibernate cache — это 3 уровня кэширования:<br/>
-    Кэш первого уровня (First-level cache);<br/>
-    Кэш второго уровня (Second-level cache);<br/>
-    Кэш запросов (Query cache);<br/>
+Кэширование в Hibernate: кэш первого уровня, кэш второго уровня и кэш запросов (query cache — не отдельный «третий уровень», а кэш результатов запросов):<br/>
+    First-level cache;<br/>
+    Second-level cache;<br/>
+    Query cache;<br/>
 = Кэш первого уровня всегда привязан к объекту сессии. Hibernate всегда по умолчанию использует этот кэш и его нельзя отключить.<br/>
 = Кэш второго уровня привязан к объекту-фабрике сессий (Session Factory object). Что как бы подразумевает, что видимость этого кэша гораздо шире кэша первого уровня.<br/>
 Hibernate не хранит сами объекты классов. Он хранит информацию в виде массивов строк, чисел и т.д. И идентификатор объекта выступает указателем на эту информацию. Концептуально это нечто вроде Map, в которой id объекта — ключ, а массивы данных — значение. Приблизительно можно представить себе это так:<br/>
 1 -&gt; { "Pupkin", 1, null , {1,2,5} }<br/>
 По умолчанию кэш второго уровня отключен.<br/>
 Чтение из кэша второго уровня происходит только в том случае, если нужный объект не был найден в кэше первого уровня.<br/>
-На самом деле, Hibernate сам не реализует кэширование как таковое. А лишь предоставляет структуру для его реализации, поэтому подключить можно любую реализацию, которая соответствует спецификации нашего ORM фреймворка. Из популярных реализаций можно выделить следующие: EHCache, OSCache, SwarmCache, JBoss TreeCache<br/>
+На самом деле, Hibernate сам не реализует кэширование как таковое. А лишь предоставляет структуру для его реализации, поэтому подключить можно любую реализацию, которая соответствует спецификации нашего ORM фреймворка. Современные реализации: Ehcache 3, Caffeine/JCache, Infinispan, Hazelcast. OSCache, SwarmCache и JBoss TreeCache — legacy (TreeCache стал Infinispan).<br/>
 = Кэш запросов похож на кэш второго уровня. Но в отличии от него — ключом к данным кэша выступает не идентификатор объекта, а совокупность параметров запроса. А сами данные — это идентификаторы объектов соответствующих критериям запроса. Таким образом, этот кэш рационально использовать с кэшем второго уровня.<br/>
 Он тоже по умолчанию отключен.<br/>
 Session factory также может генерировать и сохранять статистику использования всех объектов, регионов, зависимостей в кэше. Для этого есть объекты Statistics для фабрики и SessionStatistics для сессии.<br/>
@@ -2991,7 +3011,7 @@ Session factory также может генерировать и сохраня
 = Read-only. If your application needs to read, but not modify, instances of a persistent class, a read-only cache can be used. This is the simplest and optimal performing strategy. It is even safe for use in a cluster.<br/>
 = Read-write. If the application needs to update data, a read-write cache might be appropriate. This cache strategy should never be used if serializable transaction isolation level is required.<br/>
 = Nonstrict-read-write. If the application only occasionally needs to update data (i.e. if it is extremely unlikely that two transactions would try to update the same item simultaneously), and strict transaction isolation is not required, a nonstrict-read-write cache might be appropriate.<br/>
-= Transactional. The transactional cache strategy provides support for fully transactional cache providers such as JBoss TreeCache.<br/>
+= Transactional. The transactional cache strategy provides support for fully transactional cache providers such as Infinispan (JCache).<br/>
 </p>
 <p style="text-align:justify" tags="core">
 <a href="#q1568740155" id="q1568740155" class="a-title">Happens-before</a><br/>
@@ -3107,7 +3127,7 @@ MQTT (англ. message queuing telemetry transport) — упрощённый с
 Bounded context is a logical boundary. It defines tangible boundaries of applicability of some sub-domain. It's an area where a certain sub-domain makes sense, while the others don’t.<br/>
 </p>
 <p style="text-align:justify" tags="jvm,jmm">
-<a href="#q-173240183" id="q-173240183" class="a-title">JVM memory model</a><br/>
+<a href="#q1004330417" id="q1004330417" class="a-title">JVM memory layout и Java Memory Model (JMM)</a><br/>
 <a href="http://tutorials.jenkov.com/java-concurrency/java-memory-model.html">http://tutorials.jenkov.com/java-concurrency/java-memory-model.html</a><br/>
 Each thread running in the Java virtual machine has its own thread stack. The thread stack contains information about what methods the thread has called to reach the current point of execution. I will refer to this as the "call stack". As the thread executes its code, the call stack changes.<br/>
 </p>
@@ -3144,6 +3164,9 @@ If two or more threads are sharing an object, without the proper use of either v
 <p style="text-align:justify" tags="jvm,jmm">
 Imagine that the shared object is initially stored in main memory. A thread running on CPU one then reads the shared object into its CPU cache. There it makes a change to the shared object. As long as the CPU cache has not been flushed back to main memory, the changed version of the shared object is not visible to threads running on other CPUs. This way each thread may end up with its own copy of the shared object, each copy sitting in a different CPU cache.<br/>
 </p>
+<p style="text-align:justify" tags="jvm,jmm">
+Это описание layout памяти JVM. Java Memory Model (JMM) — отдельная спецификация о видимости и порядке: happens-before, `volatile`, `synchronized`, final-поля, data races. JMM определяет, когда запись одного потока гарантированно видна другому, а layout — где лежат объекты и локальные переменные.<br/>
+</p>
 <p style="text-align:justify" tags="task">
 <a href="#q1787252829" id="q1787252829" class="a-title">С чего начать по CI на новом проекте?</a><br/>
 = создать репозиторий, настроить Gitlab/Stash, добавить публичные ssh-ключи девелоперов<br/>
@@ -3162,6 +3185,12 @@ Imagine that the shared object is initially stored in main memory. A thread runn
 <p style="text-align:justify" tags="devops">
 <a href="#q-1063671962" id="q-1063671962" class="a-title">Kubernetes</a><br/>
 <a href="https://eax.me/kubernetes/">https://eax.me/kubernetes/</a><br/>
+Kubernetes — оркестратор контейнеров: планирует поды по нодам, перезапускает их, масштабирует и предоставляет сетевой доступ.<br/>
+= Pod — минимальная единица развёртывания (один или несколько контейнеров).<br/>
+= Deployment — декларативно управляет ReplicaSet и обновлениями подов.<br/>
+= Service — стабильный виртуальный адрес/балансировщик для набора подов.<br/>
+= Ingress — HTTP/HTTPS-маршрутизация снаружи кластера.<br/>
+= ConfigMap/Secret — конфигурация и секреты; HPA — автомасштабирование; Namespace — изоляция.<br/>
 </p>
 <p style="text-align:justify" tags="concurrency">
 <a href="#q1793550392" id="q1793550392" class="a-title">Синхронизаторы</a><br/>
@@ -3212,7 +3241,8 @@ Imagine that the shared object is initially stored in main memory. A thread runn
 <a href="#q-202898452" id="q-202898452" class="a-title">Задачка про "Минимально необходимое кол-во телефонных операторов": есть 2 массива времЕн длиной N каждый, содержащие времена начала звонка (1й массив) и конца звонка (2й массив). Определить, сколько телефонных операторов колл-центра надо, чтобы обработать все эти звонки (чтобы никто из клиентов не ждал)?</a><br/>
 = Создать новую структуру данных, с двумя полями: время события и его тип (начало/окончание звонка)<br/>
 = На основе входных 2 массивов - создать список записей нового типа, упорядочить его по времени<br/>
-= Перебрать в цикле список, увеличивая кол-во операторов на 1, если событие=[начало звонка] и уменьшая на 1, если событие=[окончание звонка]. Максимальное значение счетчика за время перебора - и есть искомое минимально необходимое кол-во операторов<br/>
+= Перебрать в цикле список, увеличивая кол-во операторов на 1, если событие=[начало звонка] и уменьшая на 1, если событие=[окончание звонка]. Максимальное значение счетчика за время перебора - и есть искомое минимально необходимое кол-во операторов.<br/>
+= При равном времени сначала обрабатывать окончание звонка, иначе счётчик завысится на 1.<br/>
 </p>
 <p style="text-align:justify" tags="core">
 <a href="#q-1990609917" id="q-1990609917" class="a-title">Инкапсуляция</a><br/>
@@ -3526,7 +3556,10 @@ When long time to app start - isn't appropriate<br/>
 </p>
 <p style="text-align:justify" tags="task,jms">
 <a href="#q-643052744" id="q-643052744" class="a-title">Queue broker - забрали месседж из очереди и при процессинге упали. надо репроцессинг - как действовать?</a><br/>
-Use acknowledge mechanism for that<br/>
+= Подтверждать сообщение (ack) только после успешной обработки; при ошибке — nack/requeue или не подтверждать, чтобы брокер доставил снова.<br/>
+= Настроить redelivery/backoff и DLQ, ограничить число попыток.<br/>
+= Сделать consumer идемпотентным (ключ сообщения/outbox), чтобы повтор не создал дубль.<br/>
+= Для Kafka не коммитить offset до успеха, обрабатывать исключения и отправлять в retry/DLQ topic; exactly-once — через транзакции/идемпотентность.<br/>
 </p>
 <p style="text-align:justify" tags="db">
 <a href="#q364387350" id="q364387350" class="a-title">How to make undo/rollback in Flyway?</a><br/>
@@ -3593,7 +3626,7 @@ The import allows the java programmer to access classes of a package without pac
 </p>
 <p style="text-align:justify" tags="jvm,jmm">
 <a href="#q-451901878" id="q-451901878" class="a-title">Xss*N+Xmx - весь ли это объем памяти, занимаемый JVM?</a><br/>
-Нет, поскольку есть т.н. off heap (память, выделяемая нативными тулами)<br/>
+Нет. `Xss * N` — резерв под стеки N потоков (не вся эта память обязана быть закоммичена), `Xmx` — только heap. Кроме них: Metaspace, code cache, direct buffers (NIO), структуры GC, JNI/native-библиотеки, mmap и сокеты. Поэтому RSS процесса может быть больше `Xmx`.<br/>
 </p>
 <p style="text-align:justify" tags="spring,rest">
 <a href="#q-416246344" id="q-416246344" class="a-title">В чем отличие Spring MVC от Spring REST?</a><br/>
@@ -4305,7 +4338,7 @@ In addition to the TaskExecutor abstraction, Spring 3.0 introduces a TaskSchedul
 </p>
 <p style="text-align:justify" tags="core">
 <a href="#q1146720595" id="q1146720595" class="a-title">Привести примеры Immutable-классов в JDK</a><br/>
-Почти все классы обертки примитивных типов: Integer, String, Short, Boolean, BigInteger, BigDecimal и другие<br/>
+Immutable-обёртки примитивов: Byte, Short, Integer, Long, Float, Double, Character, Boolean; также String, BigInteger, BigDecimal, LocalDate/LocalDateTime, UUID, Optional. BigInteger/BigDecimal — immutable-числа произвольной точности, а не обёртки примитивов.<br/>
 </p>
 <p style="text-align:justify" tags="db,buzzword">
 <a href="#q-433828537" id="q-433828537" class="a-title">Какие нормальные формы знаешь?</a><br/>
@@ -4690,10 +4723,14 @@ Here's the high-level idea:<br/>
 = Fill the MDC with pieces of information that we want to make available to the appender<br/>
 = Then log a message<br/>
 = And finally clear the MDC<br/>
-It is enough to change the conversion pattern, using the %X{} placeholder for each entry contained in the MDC we want to be logged:<br/>
-<code>log4j.appender.consoleAppender.layout.ConversionPattern=
-  %-4r [%t] %5p %c{1} %x - %m - tx.id=%X{transaction.id} tx.owner=%X{transaction.owner}%n
+It is enough to change the conversion pattern, using the `%X{}` placeholder for each MDC entry:<br/>
+<code>&lt;!-- Logback --&gt;
+&lt;pattern&gt;%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg tx.id=%X{transaction.id} tx.owner=%X{transaction.owner}%n&lt;/pattern&gt;
+
+&lt;!-- Log4j2 --&gt;
+&lt;PatternLayout pattern="%d %p %c{1.} [%t] %m tx.id=%X{transaction.id} tx.owner=%X{transaction.owner}%n"/&gt;
 </code>
+Log4j 1.x снят с поддержки (EOL с 2015) и не должен использоваться в новых проектах.<br/>
 Always remember to clean up the MDC context at the end of each execution. Another approach is to use ThreadPoolExecutor hooks and perform necessary cleanups after each execution.<br/>
 </p>
 <p style="text-align:justify" tags="spring">
@@ -6037,7 +6074,7 @@ Flux и Mono - cold publishers<br/>
 </p>
 <p style="text-align:justify" tags="kotlin">
 <a href="#q-756383045" id="q-756383045" class="a-title">Как реализованы extension-методы в Kotlin?</a><br/>
-Функция-расширение - это статический метод, реализован вне класса, который расширяют.<br/>
+Функция-расширение компилируется в статический метод, у которого receiver становится первым параметром. Вызов разрешается статически по типу получателя, а не виртуально: member-функцию нельзя переопределить расширением, и расширения не участвуют в полиморфизме. Для nullable receiver можно объявить `fun String?.orEmpty()` и проверять `this == null`.<br/>
 </p>
 <p style="text-align:justify" tags="devops">
 <a href="#q1641293563" id="q1641293563" class="a-title">Какую роль выполняет deployment в Kubernetes? За что отвечает service?</a><br/>
@@ -6100,7 +6137,7 @@ class WarmCacheService {
 		warmCache(ds.getConnection());
 	}
 
-	private void warmCache(@Nonnull connection) {
+	private void warmCache(@Nonnull Connection connection) {
 		//some code
 	}
 }
@@ -6146,18 +6183,18 @@ var result = template.execute(status -&gt; {
 <a href="https://habr.com/ru/company/ruvds/blog/439980">https://habr.com/ru/company/ruvds/blog/439980</a><br/>
 <a href="https://kapeli.com/cheat_sheets/Dockerfile.docset/Contents/Resources/Documents/index">https://kapeli.com/cheat_sheets/Dockerfile.docset/Contents/Resources/Documents/index</a><br/>
 = FROM — задаёт базовый (родительский) образ<br/>
-= MAINTAINER — allows you to set the Author field of the generated images<br/>
+= MAINTAINER — устаревшая инструкция; используйте `LABEL maintainer="name@example.com"`.<br/>
 = LABEL — описывает метаданные. Например — сведения о том, кто создал и поддерживает образ<br/>
 = ENV — устанавливает постоянные переменные среды<br/>
 = RUN — выполняет команду и создаёт слой образа. Используется для установки в контейнер пакетов<br/>
 = COPY — копирует в контейнер файлы и папки<br/>
 = ADD — копирует файлы и папки в контейнер, может распаковывать локальные .tar-файлы<br/>
 COPY vs ADD: In the part where their use cases overlap, ADD and COPY work similarly. Both commands copy the contents of the locally available file or directory to the filesystem inside a Docker image. However, while COPY has no other functionalities, ADD can extract compressed files and copy files from a remote location via a URL.<br/>
-= CMD — описывает команду с аргументами, которую нужно выполнить когда контейнер будет запущен. Аргументы могут быть переопределены при запуске контейнера. В файле может присутствовать лишь одна инструкция CMD (если больше одной - выполняется последня)<br/>
+= CMD — описывает команду с аргументами, которую нужно выполнить когда контейнер будет запущен. Аргументы могут быть переопределены при запуске контейнера. В файле может присутствовать лишь одна инструкция CMD (если больше одной — выполняется последняя)<br/>
 = WORKDIR — задаёт рабочую директорию для следующей инструкции<br/>
 = ARG — задаёт переменные для передачи Docker во время сборки образа<br/>
-= ENTRYPOINT — предоставляет команду с аргументами для вызова во время выполнения контейнера. Аргументы не переопределяются<br/>
-= EXPOSE — указывает на необходимость открыть порт<br/>
+= ENTRYPOINT — задаёт исполняемую команду контейнера; аргументы `docker run` добавляются к ней, а `--entrypoint` переопределяет её.<br/>
+= EXPOSE — документирует порт, но не публикует его; публикация — `docker run -p host:container`.<br/>
 = VOLUME — создаёт точку монтирования для работы с постоянным хранилищем<br/>
 = HEALTHCHECK — Tells Docker how to test a container to check that it is still working<br/>
 = SHELL — Allows the default shell used for the shell form of commands to be overridden<br/>
@@ -6390,7 +6427,15 @@ ADR (Architecture Decision Record) - короткий текстовый док�
 </p>
 <p style="text-align:justify" tags="sql">
 <a href="#q-729101219" id="q-729101219" class="a-title">Solutions of tasks which require writing SQL queries:</a><br/>
-<a href="https://github.com/andrei-punko/java-interview-coding/tree/master/sql">https://github.com/andrei-punko/java-interview-coding/tree/master/sql</a><br/>
+Типовые задачи: TOP-N в группе (`ROW_NUMBER`), running total (`SUM() OVER`), JOIN + GROUP BY/HAVING, дедупликация, gaps-and-islands, pivot, рекурсивные CTE.<br/>
+Пример TOP-2 по зарплате в отделе:<br/>
+<code>SELECT * FROM (
+    SELECT e.*, ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn
+    FROM employees e
+) t
+WHERE rn &lt;= 2;
+</code>
+Полные решения: https://github.com/andrei-punko/java-interview-coding/tree/master/sql<br/>
 </p>
 <p style="text-align:justify" tags="links">
 <a href="#q73424793" id="q73424793" class="a-title">Links</a><br/>
