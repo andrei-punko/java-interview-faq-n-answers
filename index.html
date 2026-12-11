@@ -27,7 +27,7 @@
 <p style="text-align:justify" tags="core,exceptions">
 <a href="#q-112765742" id="q-112765742" class="a-title">Исключения, роль наследования в обработке исключений. Что знаешь о try, final/finally/finalize. Секция throws в сигнатуре метода</a><br/>
 Ключевое слово final означает, что final-класс не может быть расширен, метод – переопределен, значение переменной – изменено.<br/>
-В блок try помещается критический блок кода, который может бросать исключения. Обработка исключений ведется в блоке catch. Блок finally выполняется всегда, кроме случая потоков-демонов и вызова System.exit(0).<br/>
+В блок try помещается критический блок кода, который может бросать исключения. Обработка исключений ведется в блоке catch. Блок finally выполняется при нормальном завершении, исключении и return. Он не гарантируется при `System.exit()`/`Runtime.halt()`, `kill -9` и аварийном падении JVM. Для демон-потока finally тоже может не выполниться, если JVM завершится раньше, чем поток дойдёт до него, но сам демон-статус не отключает finally.<br/>
 Инструкция throws в сигнатуре метода означает, что метод может бросить указанное исключение. Тот, кто вызывает метод должен обработать его или передать выше. Throws в классах-потомках – см. п.Полиморфизм.<br/>
 При перечислении блоков catch вначале следует указывать исключения-потомки, потом – предки. В обратном случае будет обработано исключение более общего класса и следующий блок catch не вызовется.<br/>
 Метод finalize() вызывается сборщиком мусора до освобождения памяти, занимаемой объектом. Это означает, что неизвестно, когда объект будет финализирован. Поэтому надо избегать освобождать в нем такие ресурсы, как дескрипторы файлов, сокеты, соединения с БД и т.д., т.к. Java имеет конечное кол-во таких ресурсов и неизвестно, когда сборщик освободит эти ресурсы вызовом finalize-метода.<br/>
@@ -757,7 +757,7 @@ PreparedStatement по умолчанию возвращает FORWARD_ONLY/READ
 Вернется 3.<br/>
 </p>
 <p style="text-align:justify" tags="task,exceptions">
-• Секция finally может быть не выполнена только в случае использования потоков-демонов (они завершают выполнение метода run без использования секции finally). Блок finally может вызвать потерю исключений, поэтому: в приведенном примере Exception1 - перехватывается, Exception2 – теряется, Exception3 – бросается<br/>
+• Секция finally может быть не выполнена при `System.exit()`/`Runtime.halt()`, `kill -9` или аварийном завершении JVM. Для демон-потока она тоже может не выполниться, если JVM завершится раньше; сам по себе демон-статус не отключает finally. Блок finally может вызвать потерю исключений: в примере Exception1 перехватывается, Exception2 теряется, Exception3 бросается.<br/>
 • Будет возвращено значение 3 (см. предыдущий ответ)<br/>
 </p>
 <p style="text-align:justify" tags="core">
@@ -1030,8 +1030,10 @@ JSTL – стандартная библиотека тегов JSP. Расши�
 • Взаимодействуют с БД, используя SQL (sql:query, sql:update)<br/>
 • Позволяют вставлять вызовы функций в код JSP<br/>
 Для подключения:<br/>
-&lt;%@ taglib uri=”http://java.sun.com/jstl/core” prefix=”c” %&gt;<br/>
-&lt;%@ taglib uri=”http://java.sun.com/jstl/xml” prefix=”x” %&gt; и т.д.<br/>
+<code>&lt;%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %&gt;
+&lt;%@ taglib uri="http://java.sun.com/jsp/jstl/xml" prefix="x" %&gt;
+</code>
+Для JSTL 1.2+ используются URI с `/jsp/jstl/`; для Jakarta JSTL 3 — `jakarta.tags.core`/`jakarta.tags.xml`. Старые `http://java.sun.com/jstl/*` — JSTL 1.0.<br/>
 </p>
 <p style="text-align:justify" tags="collections">
 <a href="#q872431576" id="q872431576" class="a-title">Что происходит при добавлении в ArrayList нового элемента и как бы ты это реализовал?</a><br/>
@@ -2022,6 +2024,7 @@ It is common for implementations to subclass your class at runtime and/or add by
 <p style="text-align:justify" tags="db">
 <a href="#q-423772262" id="q-423772262" class="a-title">B-tree - что это такое?</a><br/>
 <a href="https://ru.wikipedia.org/wiki/B-дерево">https://ru.wikipedia.org/wiki/B-дерево</a><br/>
+<a href="https://neerc.ifmo.ru/wiki/index.php?title=B-дерево">https://neerc.ifmo.ru/wiki/index.php?title=B-дерево</a><br/>
 <img src="./images/B-tree-definition.png"><br/>
 B-tree - структура данных, дерево поиска. С точки зрения внешнего логического представления - сбалансированное, сильно ветвистое дерево. Часто используется для хранения данных во внешней памяти.<br/>
 Сбалансированность означает, что все листья находятся на одной глубине (длины путей от корня до листьев равны).<br/>
@@ -4444,6 +4447,7 @@ Although ADD and COPY are functionally similar, generally speaking, COPY is pref
 <a href="#q-886876737" id="q-886876737" class="a-title">Как добиться того, чтобы один Docker-контейнер ждал полного старта другого контейнера?</a><br/>
 <a href="https://stackoverflow.com/questions/31746182/docker-compose-wait-for-container-x-before-starting-y">https://stackoverflow.com/questions/31746182/docker-compose-wait-for-container-x-before-starting-y</a><br/>
 Короткая форма `depends_on` ждёт только запуска контейнера, а не готовности сервиса. Нужна длинная форма с `condition: service_healthy` (Compose spec / Compose v2). `version` в Compose v2 не требуется.<br/>
+<a href="https://docs.docker.com/compose/compose-file/#healthcheck">https://docs.docker.com/compose/compose-file/#healthcheck</a><br/>
 <code>services:
   rabbitmq: # login guest:guest
     image: rabbitmq:management
@@ -5226,6 +5230,8 @@ The Garbage First or G1 garbage collector is available in Java 7 and is designed
 <a href="#q1276835675" id="q1276835675" class="a-title">Всегда ли отрабатывает @PostConstruct?</a><br/>
 @PostConstruct вызывается контейнером после создания бина и внедрения зависимостей, до `afterPropertiesSet()`/init-method. «Всегда» — только если бин управляется Spring и аннотация доступна в classpath. Если объект создан вручную через `new`, не является Spring-бином или аннотация не видна (модули Java 9+), вызова не будет.<br/>
 В Spring 6 / Boot 3 используется `jakarta.annotation.PostConstruct`, в старых проектах — `javax.annotation.PostConstruct`. Убедитесь, что зависимость `jakarta.annotation-api` присутствует.<br/>
+Историческая проблема Java 9 + Spring Boot 1.5:<br/>
+<a href="https://answacode.com/questions/48380553/vesennyaya-zagruzka-postconstruct-ne-vyzyvaetsya-na-component">https://answacode.com/questions/48380553/vesennyaya-zagruzka-postconstruct-ne-vyzyvaetsya-na-component</a><br/>
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q1787466252" id="q1787466252" class="a-title">Spring Cloud. Какие компоненты есть у Spring Cloud?</a><br/>
@@ -5709,7 +5715,10 @@ In practice, methods are not compiled the first time they are called. For each m
 <p style="text-align:justify" tags="task,design">
 <a href="#q1793916174" id="q1793916174" class="a-title">Есть приложение, которое занимается расходными/приходными операциями по данной карте. Могут быть несколько инстансов этого приложения. Как сделать, чтобы все операции были выполнены гарантированно и в правильном порядке?</a><br/>
 <a href="https://habr.com/ru/articles/466585/">https://habr.com/ru/articles/466585/</a><br/>
-Использовать Kafka. Kafka гарантирует строгую упорядоченность в каждой партиции. Это означает, что сообщения, записанные в партицию в определенном порядке, будут прочитаны в том же порядке. ... Созданный топик содержит по-умолчанию одну партицию.<br/>
+= Для порядка по клиенту используйте ключ `clientId`: все операции клиента попадут в одну партицию, а Kafka гарантирует порядок только внутри партиции.<br/>
+= Одна партиция даёт последовательную обработку и ограничивает throughput; для масштабирования увеличивайте число партиций, но менять его у существующего топика нужно осторожно — меняется mapping key → partition.<br/>
+= Для гарантии выполнения: идемпотентный producer, commits/ack только после успешной обработки, retry + DLQ, идемпотентность по `operationId` и/или outbox. Exactly-once в Kafka требует транзакций/идемпотентности и не покрывает побочные эффекты в БД.<br/>
+= Топик по умолчанию может иметь одну партицию (зависит от `num.partitions`/auto-create), но для нагрузки её обычно увеличивают.<br/>
 </p>
 <p style="text-align:justify" tags="task">
 <a href="#q521976403" id="q521976403" class="a-title">Какой будет вывод в консоль и будет ли он вообще?</a><br/>
@@ -6206,7 +6215,7 @@ var result = template.execute(status -&gt; {
 = RUN — выполняет команду и создаёт слой образа. Используется для установки в контейнер пакетов<br/>
 = COPY — копирует в контейнер файлы и папки<br/>
 = ADD — копирует файлы и папки в контейнер, может распаковывать локальные .tar-файлы<br/>
-COPY vs ADD: In the part where their use cases overlap, ADD and COPY work similarly. Both commands copy the contents of the locally available file or directory to the filesystem inside a Docker image. However, while COPY has no other functionalities, ADD can extract compressed files and copy files from a remote location via a URL.<br/>
+COPY vs ADD: в пересекающихся сценариях они работают одинаково — копируют локальные файлы/каталоги в образ. COPY умеет только это; ADD дополнительно распаковывает локальные tar-архивы и может скачивать файлы по URL. По умолчанию выбирайте COPY, ADD — только если нужна распаковка или URL.<br/>
 = CMD — описывает команду с аргументами, которую нужно выполнить когда контейнер будет запущен. Аргументы могут быть переопределены при запуске контейнера. В файле может присутствовать лишь одна инструкция CMD (если больше одной — выполняется последняя)<br/>
 = WORKDIR — задаёт рабочую директорию для следующей инструкции<br/>
 = ARG — задаёт переменные для передачи Docker во время сборки образа<br/>
