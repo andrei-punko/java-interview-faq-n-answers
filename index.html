@@ -11,7 +11,7 @@
     <link rel="shortcut icon" type="image/x-icon" href="favicon.png" />
     <link rel="stylesheet" href="templates/styles/style.css">
 
-    <title>Java interview Q & A</title>
+    <title>Java interview Q &amp; A</title>
 </head>
 <body>
 
@@ -106,7 +106,7 @@ public enum Singleton {			// Enum Singleton
     }
 }
 
-public class Singleton {		// Double Checked Locking & volatile
+public class Singleton {		// Double Checked Locking &amp; volatile
         private static volatile Singleton instance;
 
         private Singleton() {
@@ -782,8 +782,8 @@ Well-formed XML соответствует правилам синтаксиса
 = ровно один корневой элемент;<br/>
 = теги правильно вложены и закрыты; пустой тег записывается как `&lt;tag/&gt;`;<br/>
 = имена тегов регистрозависимы; значения атрибутов — в кавычках, один атрибут не повторяется;<br/>
-= спецсимволы экранируются: `&lt;`, `&gt;`, `&amp;`, `&quot;`, `&apos;` или числовые ссылки `&#160;`; `&nbsp;` в XML не предопределён (это HTML-сущность);<br/>
-= неэкранированные `&` и `&lt;` недопустимы; комментарии не могут содержать `--`.<br/>
+= спецсимволы экранируются: `&amp;lt;`, `&amp;gt;`, `&amp;amp;`, `&amp;quot;`, `&amp;apos;` или числовые ссылки `&amp;#160;`; `&amp;nbsp;` в XML не предопределён (это HTML-сущность);<br/>
+= неэкранированные `&amp;` и `&lt;` недопустимы; комментарии не могут содержать `--`.<br/>
 </p>
 <p style="text-align:justify" tags="xml">
 Valid XML соответствует внешним правилам (DTD/XSD). Схема задаёт структуру, типы и ограничения; валидатор проверяет документ по схеме.<br/>
@@ -1062,7 +1062,7 @@ ArrayList реализует интерфейс List и хранит элеме�
 В Java 8+ HashMap устроена так:<br/>
 • table — массив Node&lt;K,V&gt;[] (бакетов); в каждой ячейке хранится связный список или красно-чёрное дерево.<br/>
 • loadFactor — коэффициент загрузки, по умолчанию 0.75; threshold = capacity * loadFactor.<br/>
-• При добавлении вычисляется hash = h ^ (h &gt;&gt;&gt; 16) (spread), затем индекс = (n - 1) & hash.<br/>
+• При добавлении вычисляется hash = h ^ (h &gt;&gt;&gt; 16) (spread), затем индекс = (n - 1) &amp; hash.<br/>
 • В бакете ключи сравниваются по hash и equals; при совпадении ключа значение перезаписывается, иначе узел добавляется в список/дерево.<br/>
 • Если в бакете становится &gt;= 8 узлов и capacity &gt;= 64, список превращается в красно-чёрное дерево; при &lt;= 6 — обратно в список. При capacity &lt; 64 сначала выполняется resize.<br/>
 • При превышении threshold массив удваивается, элементы перераспределяются.<br/>
@@ -1453,16 +1453,16 @@ Connection pool – кэш/набор соединений с БД; может �
 Создание нового соединения с БД – ресурсоемкая операция, поэтому использование пула соединений экономит ресурсы.<br/>
 </p>
 <p style="text-align:justify" tags="core">
-<a href="#q-133808543" id="q-133808543" class="a-title">Отличия одиночных и сдвоенных операндов (например, & и &&)</a><br/>
+<a href="#q-133808543" id="q-133808543" class="a-title">Отличия одиночных и сдвоенных операндов (например, &amp; и &amp;&amp;)</a><br/>
 В случае использования одиночных операндов в логическом выражении, будут вычисляться все выражения; в случае использования сдвоенных – только те, что необходимы для принятия решения.<br/>
 Пример:<br/>
 <code>String a = null;
-if (a != null && a.length() &gt; 10) {...}
+if (a != null &amp;&amp; a.length() &gt; 10) {...}
 </code>
 Единичный амперсанд вызовет NullPointerException.<br/>
 </p>
 <p style="text-align:justify" tags="core">
-<a href="#q-43537707" id="q-43537707" class="a-title">Поверхностное и глубокое копирование (shallow & deep copy)</a><br/>
+<a href="#q-43537707" id="q-43537707" class="a-title">Поверхностное и глубокое копирование (shallow &amp; deep copy)</a><br/>
 При поверхностном копировании не копируются внутренние объекты класса. Для легкого и быстрого глубокого копирования может использоваться сериализация.<br/>
 </p>
 <p style="text-align:justify" tags="patterns">
@@ -2962,7 +2962,7 @@ HTTP — протокол прикладного уровня; аналогич�
 = Методы<br/>
 	== OPTIONS - Используется для определения возможностей веб-сервера или параметров соединения для конкретного ресурса. В ответ серверу следует включить заголовок Allow со списком поддерживаемых методов. Также в заголовке ответа может включаться информация о поддерживаемых расширениях.<br/>
 	== GET - Используется для запроса содержимого указанного ресурса. С помощью метода GET можно также начать какой-либо процесс. В этом случае в тело ответного сообщения следует включить информацию о ходе выполнения процесса.<br/>
-	Клиент может передавать параметры выполнения запроса в URI целевого ресурса после символа «?»: GET /path/resource?param1=value1&param2=value2 HTTP/1.1<br/>
+	Клиент может передавать параметры выполнения запроса в URI целевого ресурса после символа «?»: GET /path/resource?param1=value1&amp;param2=value2 HTTP/1.1<br/>
 	Согласно стандарту HTTP, запросы типа GET считаются идемпотентными<br/>
 	== HEAD - Аналогичен методу GET, за исключением того, что в ответе сервера отсутствует тело. Запрос HEAD обычно применяется для извлечения метаданных, проверки наличия ресурса (валидация URL) и чтобы узнать, не изменился ли он с момента последнего обращения.<br/>
 	== POST - применяется для передачи пользовательских данных заданному ресурсу. Например, в блогах посетители обычно могут вводить свои комментарии к записям в HTML-форму, после чего они передаются серверу методом POST и он помещает их на страницу. При этом передаваемые данные (в примере с блогами — текст комментария) включаются в тело запроса. Аналогично с помощью метода POST обычно загружаются файлы на сервер.<br/>
@@ -4224,7 +4224,7 @@ Support 3 types of indexes: GIN, BTREE and HASH<br/>
 </p>
 <p style="text-align:justify" tags="db">
 = GIN supports two operator classes:<br/>
-    jsonb_ops (default) - ?, ?|, ?&, @&gt;, @@, @? [Index each key and value in the JSONB element]<br/>
+    jsonb_ops (default) - ?, ?|, ?&amp;, @&gt;, @@, @? [Index each key and value in the JSONB element]<br/>
     jsonb_path_ops - @&gt;, @@, @? [Index only the values in the JSONB element; index has reduced size]<br/>
 </p>
 <p style="text-align:justify" tags="db">
@@ -4478,7 +4478,7 @@ R2DBC defines an SPI (Service Provider Interface) all data store drivers must im
 To ease implementation, R2DBC also provides a test interface (a veritable TCK (Technology Compatibility Kit)) to ensure your driver is fully operational.<br/>
 </p>
 <p style="text-align:justify" tags="db,buzzword">
-<a href="#q785978863" id="q785978863" class="a-title">Low & high cardinality in DB</a><br/>
+<a href="#q785978863" id="q785978863" class="a-title">Low &amp; high cardinality in DB</a><br/>
 In mathematics, the cardinality of a finite set is the number of its elements, and is therefore a measure of size of the set<br/>
 Низкая/высокая кардинальность - число уникальных записей в таблице мало/велико при большом размере таблицы.<br/>
 Идеальный индекс для столбца с низкой кардинальностью - битовый индекс. Эти индексы обычно не годятся для таблиц с интенсивным обновлением, но хорошо подходят для приложений хранилищ данных. Занимают мало места, но долго обновляются.<br/>
@@ -4497,7 +4497,7 @@ public boolean equals(Object o) {
     }
 
     Product product = (Product) o;
-    return Objects.equals(name, product.name) &&
+    return Objects.equals(name, product.name) &amp;&amp;
       Objects.equals(description, product.description);
 }
 
@@ -4508,7 +4508,7 @@ public int hashCode() {
 </code>
 В свою очередь, как устроены Objects.equals() и Objects.hash():<br/>
 <code>public static boolean equals(Object a, Object b) {
-    return (a == b) || (a != null && a.equals(b));
+    return (a == b) || (a != null &amp;&amp; a.equals(b));
 }
 
 public static int hash(Object... values) {
@@ -5049,9 +5049,9 @@ public class Test {
 Решение:<br/>
 <code>public List&lt;User&gt; foo(Stream&lt;User&gt; usersStream) {
     return usersStream
-            .filter(user -&gt; user.getGroups() != null && user.getGroups().stream()
+            .filter(user -&gt; user.getGroups() != null &amp;&amp; user.getGroups().stream()
                     .map(Group::getName)
-                    .anyMatch(s -&gt; s != null && s.startsWith("А")) // кириллическая А
+                    .anyMatch(s -&gt; s != null &amp;&amp; s.startsWith("А")) // кириллическая А
             )
             .toList();
 </code>
@@ -5329,7 +5329,7 @@ The @SpringBootTest annotation is useful when we need to bootstrap the entire co
 <a href="https://itsobes.ru/JavaSobes/na-kakie-oblasti-delitsia-pamiat-jvm/">https://itsobes.ru/JavaSobes/na-kakie-oblasti-delitsia-pamiat-jvm/</a><br/>
 JVM разделяет память на две основные категории: "кучу" (heap) и "не кучу" (non-heap).<br/>
 = Heap - куча, вся managed-память, в которой хранятся все пользовательские объекты. `-Xms` задаёт начальный, `-Xmx` — максимальный размер heap; `-Xmn` задаёт размер young generation (не «минимальный heap»).<br/>
-Части кучи: Young Generation (Eden + Survivor 1 & 2), Old Generation и другие – специфичные для сборщика мусора части кучи, поколения. Могут быть разные, но общий подход сохраняется: долгоживущий объект постепенно двигается во всё более старое поколение; сборка мусора в разных поколениях происходит раздельно; чем поколение старше, тем сборка в нём реже, но и дороже.<br/>
+Части кучи: Young Generation (Eden + Survivor 1 &amp; 2), Old Generation и другие – специфичные для сборщика мусора части кучи, поколения. Могут быть разные, но общий подход сохраняется: долгоживущий объект постепенно двигается во всё более старое поколение; сборка мусора в разных поколениях происходит раздельно; чем поколение старше, тем сборка в нём реже, но и дороже.<br/>
 </p>
 <p style="text-align:justify" tags="jmm">
 = Stack – место под примитивы и ссылки на объекты (но не сами объекты). Хранит локальные переменные и возвращаемые значения функций. GC roots — это живые локальные переменные/ссылки в стеке, а не все данные стека. Освобождается сразу на выходе из функции. Принадлежит потоку; размер задаётся -Xss (значение по умолчанию зависит от платформы, обычно 512 КБ–1 МБ), при создании потока можно указать своё значение.<br/>
@@ -6229,7 +6229,7 @@ COPY vs ADD: в пересекающихся сценариях они рабо�
 <a href="#q81568132" id="q81568132" class="a-title">Почему в Dockerfile CMD лучше писать команды через амперсанд, а не каждую команду через CMD?</a><br/>
 <a href="https://devops.org.ru/dockerfile-summary">https://devops.org.ru/dockerfile-summary</a><br/>
 Вопрос сформулирован неточно. CMD задаёт команду запуска контейнера, а не команды сборки; несколько CMD бессмысленны — применяется последняя.<br/>
-Для нескольких команд на этапе сборки нужен один RUN: `RUN apt-get update && apt-get install -y ...`. Используется `&&`, а не одиночный `&`: одиночный `&` запускает команду в фоне и не останавливает сборку при ошибке. Один RUN с `&&` уменьшает число слоёв и гарантирует, что при падении первой команды сборка упадёт.<br/>
+Для нескольких команд на этапе сборки нужен один RUN: `RUN apt-get update &amp;&amp; apt-get install -y ...`. Используется `&amp;&amp;`, а не одиночный `&amp;`: одиночный `&amp;` запускает команду в фоне и не останавливает сборку при ошибке. Один RUN с `&amp;&amp;` уменьшает число слоёв и гарантирует, что при падении первой команды сборка упадёт.<br/>
 Для запуска используйте exec-форму: `ENTRYPOINT ["java", "-jar", "app.jar"]`, а CMD — для аргументов по умолчанию, которые можно переопределить.<br/>
 </p>
 <p style="text-align:justify" tags="devops">
@@ -6444,8 +6444,8 @@ ADR (Architecture Decision Record) - короткий текстовый док�
 Использование nohup меняет это поведение:<br/>
 • Игнорирование сигнала: Имя утилиты расшифровывается как "no hang up" (не вешать трубку). Она заставляет приложение игнорировать сигнал SIGHUP.<br/>
 • Перенаправление вывода: По умолчанию nohup перенаправляет все логи (stdout и stderr), которые раньше шли в консоль, в файл nohup.out. Благодаря этому программе есть куда писать данные, даже когда экран консоли закрыт.<br/>
-• Символ & (амперсанд): Обычно nohup используют вместе со знаком & на конце команды. Это отправляет процесс в фоновый режим выполнения (background), освобождая вам командную строку для дальнейшей работы.<br/>
-<code>nohup java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev &gt; logs/sb3-template-$(date +%Y%m%d-%H%M%S).log 2&gt;&1 &
+• Символ &amp; (амперсанд): Обычно nohup используют вместе со знаком &amp; на конце команды. Это отправляет процесс в фоновый режим выполнения (background), освобождая вам командную строку для дальнейшей работы.<br/>
+<code>nohup java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev &gt; logs/sb3-template-$(date +%Y%m%d-%H%M%S).log 2&gt;&amp;1 &amp;
 </code>
 </p>
 <p style="text-align:justify" tags="buzzword,linux">
