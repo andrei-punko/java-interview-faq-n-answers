@@ -6463,6 +6463,16 @@ WHERE rn &lt;= 2;
 </code>
 Полные решения: https://github.com/andrei-punko/java-interview-coding/tree/master/sql<br/>
 </p>
+<p style="text-align:justify" tags="buzzword,kafka">
+<a href="#q67785" id="q67785" class="a-title">DLQ</a><br/>
+Dead Letter Queue (DLQ) — это отдельная очередь (или топик в брокере сообщений), куда складываются события и сообщения, которые система не смогла обработать после исчерпания лимита попыток или из-за фатальной ошибки.<br/>
+</p>
+<p style="text-align:justify" tags="buzzword,kafka">
+Зачем нужен DLQ<br/>
+• Не даёт «зависнуть» потоку. В очередях и стримах одно «ядовитое» сообщение (poison message) не блокирует обработку остальных.<br/>
+• Экономит ретраи и ресурсы. Не нужно бесконечно гонять битый JSON или несуществующий ID по кругу.<br/>
+• Сохраняет данные для разбора. Ошибку можно изучить по метаданным/заголовкам и при необходимости переиграть (redrive / reprocess).<br/>
+</p>
 <p style="text-align:justify" tags="links">
 <a href="#q73424793" id="q73424793" class="a-title">Links</a><br/>
 <a href="http://javamex.com">http://javamex.com</a><br/>
