@@ -1734,7 +1734,7 @@ Spring - фреймворк, обеспечивает весомую подде�
 
 - отличие cascade от orphanRemoval в JPA-аннотациях
 [jpa]
-https://sysout.ru/kak-rabotaet-orphanremoval/
+https://www.baeldung.com/jpa-cascade-remove-vs-orphanremoval
 `cascade` определяет, какие операции с родителем повторять на детях: `PERSIST`, `MERGE`, `REMOVE`, `REFRESH`, `DETACH` или `ALL`. Он не управляет удалением ребёнка при удалении его из коллекции.
 `orphanRemoval` управляет именно «осиротевшими» сущностями:
 = `orphanRemoval=true` — при удалении ребёнка из коллекции или обнулении ссылки ребёнок удаляется из БД (delete orphan);
@@ -3662,7 +3662,7 @@ However, in the mean time I also started adding @Transactional(propagation = Pro
 
 - как посмотреть логи сервиса, запущенного в Docker-контейнере?
 [docker]
-https://linux-notes.org/rabota-s-logami-logs-v-docker/
+https://docs.docker.com/reference/cli/docker/container/logs/
 docker logs <имя контейнера> # Если при старте дали контейнеру имя
 docker logs $(docker ps -aql) #a - Show all containers (default shows just running), q - Only display container IDs, l - Show the latest created container
 
@@ -3754,7 +3754,7 @@ https://habr.com/ru/post/440166/
 
 - @EntityGraph в JPA
 [jpa]
-https://sysout.ru/entity-graph-v-spring-data-jpa/
+https://www.baeldung.com/jpa-entity-graph
 https://habr.com/ru/post/444240/
 С помощью Entity Graph можно задать для каждого запроса свою стратегию загрузки данных: LAZY либо EAGER.
 (всё, что указано в  attributeNodes будет загружаться EAGER)
@@ -5731,7 +5731,7 @@ LinkedList используется если необходимо произво
 
 * Что такое Stateful policy?
 [buzzword]
-https://www.arubanetworks.com/techdocs/ArubaOS_73_Web_Help/Content/mas_guides/roles_and_policies/Policies.htm
+https://en.wikipedia.org/wiki/Stateful_firewall
 Stateful policy — политика, которая хранит состояние соединения/сессии между отдельными пакетами или запросами. Пример: stateful firewall ведёт таблицу соединений (TCP state, NAT) и разрешает ответный трафик для уже установленного соединения; stateless firewall проверяет каждый пакет независимо. В микросервисах stateful-сервис хранит состояние пользователя/сессии, что усложняет горизонтальное масштабирование; stateless предпочтительнее.
 
 * Как транспонировать матрицу в БД?

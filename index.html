@@ -1768,7 +1768,7 @@ Spring - фреймворк, обеспечивает весомую подде�
 </p>
 <p style="text-align:justify" tags="jpa">
 <a href="#q-1236980269" id="q-1236980269" class="a-title">Отличие cascade от orphanRemoval в JPA-аннотациях</a><br/>
-<a href="https://sysout.ru/kak-rabotaet-orphanremoval/">https://sysout.ru/kak-rabotaet-orphanremoval/</a><br/>
+<a href="https://www.baeldung.com/jpa-cascade-remove-vs-orphanremoval">https://www.baeldung.com/jpa-cascade-remove-vs-orphanremoval</a><br/>
 `cascade` определяет, какие операции с родителем повторять на детях: `PERSIST`, `MERGE`, `REMOVE`, `REFRESH`, `DETACH` или `ALL`. Он не управляет удалением ребёнка при удалении его из коллекции.<br/>
 `orphanRemoval` управляет именно «осиротевшими» сущностями:<br/>
 = `orphanRemoval=true` — при удалении ребёнка из коллекции или обнулении ссылки ребёнок удаляется из БД (delete orphan);<br/>
@@ -3781,7 +3781,7 @@ However, in the mean time I also started adding @Transactional(propagation = Pro
 </p>
 <p style="text-align:justify" tags="docker">
 <a href="#q1894176586" id="q1894176586" class="a-title">Как посмотреть логи сервиса, запущенного в Docker-контейнере?</a><br/>
-<a href="https://linux-notes.org/rabota-s-logami-logs-v-docker/">https://linux-notes.org/rabota-s-logami-logs-v-docker/</a><br/>
+<a href="https://docs.docker.com/reference/cli/docker/container/logs/">https://docs.docker.com/reference/cli/docker/container/logs/</a><br/>
 Docker logs &lt;имя контейнера&gt; # Если при старте дали контейнеру имя<br/>
 Docker logs $(docker ps -aql) #a - Show all containers (default shows just running), q - Only display container IDs, l - Show the latest created container<br/>
 </p>
@@ -3878,7 +3878,7 @@ Coroutines - lightweight threads<br/>
 </p>
 <p style="text-align:justify" tags="jpa">
 <a href="#q-2071086792" id="q-2071086792" class="a-title">@EntityGraph в JPA</a><br/>
-<a href="https://sysout.ru/entity-graph-v-spring-data-jpa/">https://sysout.ru/entity-graph-v-spring-data-jpa/</a><br/>
+<a href="https://www.baeldung.com/jpa-entity-graph">https://www.baeldung.com/jpa-entity-graph</a><br/>
 <a href="https://habr.com/ru/post/444240/">https://habr.com/ru/post/444240/</a><br/>
 С помощью Entity Graph можно задать для каждого запроса свою стратегию загрузки данных: LAZY либо EAGER.<br/>
 (всё, что указано в  attributeNodes будет загружаться EAGER)<br/>
@@ -5923,7 +5923,7 @@ LinkedList используется если необходимо произво
 </p>
 <p style="text-align:justify" tags="buzzword">
 <a href="#q-591414605" id="q-591414605" class="a-title">Что такое Stateful policy?</a><br/>
-<a href="https://www.arubanetworks.com/techdocs/ArubaOS_73_Web_Help/Content/mas_guides/roles_and_policies/Policies.htm">https://www.arubanetworks.com/techdocs/ArubaOS_73_Web_Help/Content/mas_guides/roles_and_policies/Policies.htm</a><br/>
+<a href="https://en.wikipedia.org/wiki/Stateful_firewall">https://en.wikipedia.org/wiki/Stateful_firewall</a><br/>
 Stateful policy — политика, которая хранит состояние соединения/сессии между отдельными пакетами или запросами. Пример: stateful firewall ведёт таблицу соединений (TCP state, NAT) и разрешает ответный трафик для уже установленного соединения; stateless firewall проверяет каждый пакет независимо. В микросервисах stateful-сервис хранит состояние пользователя/сессии, что усложняет горизонтальное масштабирование; stateless предпочтительнее.<br/>
 </p>
 <p style="text-align:justify" tags="db,task">
