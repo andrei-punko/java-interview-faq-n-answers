@@ -1760,7 +1760,7 @@ https://www.baeldung.com/java-reference-types
 [core]
 Java 7: https://habr.com/ru/post/128017/
 Java 8: https://javarush.ru/groups/posts/2496-podrobnihy-razbor-klassa-hashmap
-Тест производительности: https://coderlessons.com/articles/java/uluchsheniia-proizvoditelnosti-hashmap-v-java-8
+Тест производительности: https://nurkiewicz.com/2014/04/hashmap-performance-improvements-in.html
 Если кратко - после некоторого порога заменяют связные списки на двоичные деревья, что приводит к сложности поиска O(log(n)) вместо O(n)
 
 - перечислить и вкратце описать технологии стека J2EE
@@ -4912,7 +4912,6 @@ https://github.com/andrei-punko/java-interview-coding/tree/master/src/main/java/
 - Написать deadlock
 [task,concurrency]
 Deadlock или взаимная блокировка — это ошибка, которая происходит когда потоки имеют циклическую зависимость от пары синхронизированных объектов.
-https://www.javatpoint.com/deadlock-in-java
 ```
 public class TestDeadlockExample1 {
     public static void main(String[] args) {
