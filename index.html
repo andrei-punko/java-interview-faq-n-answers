@@ -1592,7 +1592,7 @@ Class.forName("ClassName") загружает класс ClassName (если о�
 </p>
 <p style="text-align:justify" tags="core">
 <a href="#q-833107799" id="q-833107799" class="a-title">В чем разница между Class.forName() и Class.forName().newInstance()?</a><br/>
-<a href="https://code-examples.net/ru/q/1fee73">https://code-examples.net/ru/q/1fee73</a><br/>
+<a href="https://www.baeldung.com/java-class-forname-vs-class-forname-newinstance">https://www.baeldung.com/java-class-forname-vs-class-forname-newinstance</a><br/>
 Class.forName() возвращает тип класса для данного имени,<br/>
 NewInstance() возвращает экземпляр этого класса, пытается использовать no-arg конструктор для класса для возврата нового экземпляра.<br/>
 </p>
@@ -1782,7 +1782,7 @@ Spring - фреймворк, обеспечивает весомую подде�
 </p>
 <p style="text-align:justify" tags="core">
 <a href="#q1082485254" id="q1082485254" class="a-title">Типы ссылок в Java</a><br/>
-<a href="https://itsobes.ru/JavaSobes/kakie-v-java-byvaiut-vidy-ssylok/">https://itsobes.ru/JavaSobes/kakie-v-java-byvaiut-vidy-ssylok/</a><br/>
+<a href="https://www.baeldung.com/java-reference-types">https://www.baeldung.com/java-reference-types</a><br/>
 Кроме обычной жесткой ссылки на объект существуют варианты ссылок, которые обрабатываются сборщиком мусора особым образом. Это наследники класса java.lang.ref.Reference. Все они реализуют разного рода слабые ссылки. Технически это обертки над объектом, который доступен по методу get(), и может быть удален сборщиком мусора пока объект-обертка еще не удален. Используются они для экономии памяти, для реализации кэшей, для финализации внешних ресурсов.<br/>
 Виды ссылок в порядке убывания "жесткости":<br/>
 = Обычная жесткая ссылка – любая переменная ссылочного типа. Очистится сборщиком мусора не раньше, чем станет неиспользуемой (перестанет быть доступной из GC roots).<br/>
@@ -1816,7 +1816,6 @@ IoC (Inversion of Control) — общий принцип: управление �
 </p>
 <p style="text-align:justify" tags="servlet">
 <a href="#q-275499667" id="q-275499667" class="a-title">Сервлетные фильтры</a><br/>
-<a href="https://java-online.ru/servlet-filter.xhtml">https://java-online.ru/servlet-filter.xhtml</a><br/>
 Сервлетный фильтр, в соответствии со спецификацией, это Java-код, пригодный для повторного использования и позволяющий преобразовать содержание HTTP-запросов, HTTP-ответов и информацию, содержащуюся в заголовках HTML. Сервлетный фильтр занимается предварительной обработкой запроса, прежде чем тот попадает в сервлет, и/или последующей обработкой ответа, исходящего из сервлета.<br/>
 Сервлетные фильтры могут:<br/>
 = оборачивать запрос/ответ на каждом запросе — до и после вызова сервлета;<br/>
@@ -1851,7 +1850,6 @@ The StAX pull model means that it is your "handler" class that calls the parser,
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q1770234589" id="q1770234589" class="a-title">Описать Spring Bean lifecycle</a><br/>
-<a href="https://itsobes.ru/JavaSobes/opishite-zhiznennyi-tsikl-spring-bean/">https://itsobes.ru/JavaSobes/opishite-zhiznennyi-tsikl-spring-bean/</a><br/>
 <a href="https://reflectoring.io/spring-bean-lifecycle/">https://reflectoring.io/spring-bean-lifecycle/</a><br/>
 <a href="https://medium.com/@kirill.sereda/spring-под-капотом-9d92f2bf1a04">https://medium.com/@kirill.sereda/spring-под-капотом-9d92f2bf1a04</a><br/>
 <img src="./images/spring-bean-lifecycle.png"><br/>
@@ -2203,7 +2201,7 @@ Prometeus - система мониторинга состояния прило�
 </p>
 <p style="text-align:justify" tags="patterns">
 <a href="#q280176172" id="q280176172" class="a-title">Dependency Injection – Field vs Constructor vs Method</a><br/>
-<a href="http://coders-kitchen.com/2015/01/05/dependency-injection-field-vs-constructor-vs-method/">http://coders-kitchen.com/2015/01/05/dependency-injection-field-vs-constructor-vs-method/</a><br/>
+<a href="https://www.baeldung.com/constructor-injection-in-spring">https://www.baeldung.com/constructor-injection-in-spring</a><br/>
 "Mixing setter and constructor injection" is preferred, because could distinguish between mandatory dependencies and non-mandatory<br/>
 </p>
 <p style="text-align:justify" tags="patterns">
@@ -2650,7 +2648,7 @@ JMS, Java Message Service - API для работы с message oriented middlewa
 </p>
 <p style="text-align:justify" tags="jpa">
 <a href="#q808757978" id="q808757978" class="a-title">Какие требования к JPA классам? описать минимальный JPA-класс</a><br/>
-<a href="http://deskbook.info/hibernate/entity/5-entity-class.html">http://deskbook.info/hibernate/entity/5-entity-class.html</a><br/>
+<a href="https://docs.hibernate.org/stable/orm/introduction/html_single/">https://docs.hibernate.org/stable/orm/introduction/html_single/</a><br/>
 	= Класс сущности (Entity класс) должен быть аннотирован аннотацией `jakarta.persistence.Entity` (Boot 3 / Hibernate 6+; в Java EE 8 — `javax.persistence.Entity`) или обозначен как таковой в XML-сопоставлении<br/>
     = Класс сущности должен иметь public или protected конструктор без аргументов. Entity класс также может определять дополнительные конструкторы с аргументами<br/>
     = Класс сущности должен иметь свойство (свойства) – уникальный идентификатор, аннотированный `jakarta.persistence.Id` (в Java EE 8 — `javax.persistence.Id`)<br/>
@@ -3136,7 +3134,7 @@ Bounded context is a logical boundary. It defines tangible boundaries of applica
 </p>
 <p style="text-align:justify" tags="jvm,jmm">
 <a href="#q1004330417" id="q1004330417" class="a-title">JVM memory layout и Java Memory Model (JMM)</a><br/>
-<a href="http://tutorials.jenkov.com/java-concurrency/java-memory-model.html">http://tutorials.jenkov.com/java-concurrency/java-memory-model.html</a><br/>
+<a href="https://habr.com/ru/articles/510454/">https://habr.com/ru/articles/510454/</a><br/>
 Each thread running in the Java virtual machine has its own thread stack. The thread stack contains information about what methods the thread has called to reach the current point of execution. I will refer to this as the "call stack". As the thread executes its code, the call stack changes.<br/>
 </p>
 <p style="text-align:justify" tags="jvm,jmm">
@@ -3844,7 +3842,7 @@ MAU стоит отслеживать в продуктах, которые ис
 <p style="text-align:justify" tags="buzzword">
 <a href="#q-636946096" id="q-636946096" class="a-title">CSI метрика</a><br/>
 CSI (customer satisfaction index) - индекс удовлетворенности клиентов. Оценка удовлетворенности производится за четыре шага:<br/>
-<a href="http://www.marketch.ru/marketing_dictionary/marketing_terms_i/customer-satisfaction-index/">http://www.marketch.ru/marketing_dictionary/marketing_terms_i/customer-satisfaction-index/</a><br/>
+<a href="https://b2b.yandex.ru/adv/edu/materials/csi">https://b2b.yandex.ru/adv/edu/materials/csi</a><br/>
 1. произвольно и экспертно определяются параметры, которые компания считает важными. Для определения показателей можно воспользоваться экспертным мнением, результатами предварительного опроса активной части ЦА. Чаще всего оценивают отношение покупателей к следующим параметрам маркетинга:<br/>
     = к товару или услуге (качеством продукта, упаковки, удобства покупки и пользования);<br/>
     = клиентскому сервису (скорость обслуживания, компетентность, дружелюбие и проч.);<br/>
@@ -4763,7 +4761,7 @@ Controller – это класс, который отвечает за подг�
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q-1864246882" id="q-1864246882" class="a-title">Чем отличается scope prototype, если смотреть в разрезе жизненного цикла бина?</a><br/>
-<a href="https://docs.spring.io/spring-framework/docs/3.0.0.M3/reference/html/ch04s04.html">https://docs.spring.io/spring-framework/docs/3.0.0.M3/reference/html/ch04s04.html</a><br/>
+<a href="https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html">https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html</a><br/>
 There is one quite important thing to be aware of when deploying a bean in the prototype scope, in that the lifecycle of the bean changes slightly. Spring does not manage the complete lifecycle of a prototype bean: the container instantiates, configures, decorates and otherwise assembles a prototype object, hands it to the client and then has no further knowledge of that prototype instance. This means that while initialization lifecycle callback methods will be called on all objects regardless of scope, in the case of prototypes, _any configured destruction lifecycle callbacks will not be called_. It is the responsibility of the client code to clean up prototype scoped objects and release any expensive resources that the prototype bean(s) are holding onto. (One possible way to get the Spring container to release resources used by prototype-scoped beans is through the use of a custom bean post-processor which would hold a reference to the beans that need to be cleaned up)<br/>
 In some respects, you can think of the Spring containers role when talking about a prototype-scoped bean as somewhat of a replacement for the Java 'new' operator. All lifecycle aspects past that point have to be handled by the client.<br/>
 </p>
@@ -5231,7 +5229,7 @@ The Garbage First or G1 garbage collector is available in Java 7 and is designed
 @PostConstruct вызывается контейнером после создания бина и внедрения зависимостей, до `afterPropertiesSet()`/init-method. «Всегда» — только если бин управляется Spring и аннотация доступна в classpath. Если объект создан вручную через `new`, не является Spring-бином или аннотация не видна (модули Java 9+), вызова не будет.<br/>
 В Spring 6 / Boot 3 используется `jakarta.annotation.PostConstruct`, в старых проектах — `javax.annotation.PostConstruct`. Убедитесь, что зависимость `jakarta.annotation-api` присутствует.<br/>
 Историческая проблема Java 9 + Spring Boot 1.5:<br/>
-<a href="https://answacode.com/questions/48380553/vesennyaya-zagruzka-postconstruct-ne-vyzyvaetsya-na-component">https://answacode.com/questions/48380553/vesennyaya-zagruzka-postconstruct-ne-vyzyvaetsya-na-component</a><br/>
+<a href="https://stackoverflow.com/questions/48380553/spring-boot-postconstruct-not-called-on-component">https://stackoverflow.com/questions/48380553/spring-boot-postconstruct-not-called-on-component</a><br/>
 </p>
 <p style="text-align:justify" tags="spring">
 <a href="#q1787466252" id="q1787466252" class="a-title">Spring Cloud. Какие компоненты есть у Spring Cloud?</a><br/>
@@ -5326,7 +5324,7 @@ The @SpringBootTest annotation is useful when we need to bootstrap the entire co
 </p>
 <p style="text-align:justify" tags="jmm">
 <a href="#q-2038158452" id="q-2038158452" class="a-title">Рассказать про Java Memory Model: как устроена память в Java? Отличие stack от heap и как их конфигурировать? Какие еще области памяти знаешь?</a><br/>
-<a href="https://itsobes.ru/JavaSobes/na-kakie-oblasti-delitsia-pamiat-jvm/">https://itsobes.ru/JavaSobes/na-kakie-oblasti-delitsia-pamiat-jvm/</a><br/>
+<a href="https://www.baeldung.com/java-jvm-memory-types">https://www.baeldung.com/java-jvm-memory-types</a><br/>
 JVM разделяет память на две основные категории: "кучу" (heap) и "не кучу" (non-heap).<br/>
 = Heap - куча, вся managed-память, в которой хранятся все пользовательские объекты. `-Xms` задаёт начальный, `-Xmx` — максимальный размер heap; `-Xmn` задаёт размер young generation (не «минимальный heap»).<br/>
 Части кучи: Young Generation (Eden + Survivor 1 &amp; 2), Old Generation и другие – специфичные для сборщика мусора части кучи, поколения. Могут быть разные, но общий подход сохраняется: долгоживущий объект постепенно двигается во всё более старое поколение; сборка мусора в разных поколениях происходит раздельно; чем поколение старше, тем сборка в нём реже, но и дороже.<br/>
@@ -5655,7 +5653,7 @@ PECS - "Producer Extends Consumer Super".<br/>
 </p>
 <p style="text-align:justify" tags="core">
 <a href="#q-1786599455" id="q-1786599455" class="a-title">Ковариантность/контравариантность типов</a><br/>
-<a href="https://itsobes.ru/JavaSobes/chto-takoe-kovariantnost-i-kontravariantnost/">https://itsobes.ru/JavaSobes/chto-takoe-kovariantnost-i-kontravariantnost/</a><br/>
+<a href="https://ru.wikipedia.org/wiki/Ковариантность_и_контравариантность_(программирование)">https://ru.wikipedia.org/wiki/Ковариантность_и_контравариантность_(программирование)</a><br/>
 Ковариантность/контравариантность типов – это сохранение/обращение порядка наследования для производных типов. Проще говоря, когда у ковариантных сущностей типами-параметрами являются родитель и наследник, они сами становятся как бы родителем и наследником. Контравариантные наоборот, становятся наследником и родителем.<br/>
 </p>
 <p style="text-align:justify" tags="core">
@@ -5688,7 +5686,7 @@ PECS - "Producer Extends Consumer Super".<br/>
 </p>
 <p style="text-align:justify" tags="jvm">
 <a href="#q1332234500" id="q1332234500" class="a-title">Что такое JIT?</a><br/>
-<a href="http://net-informations.com/Java/cJava/jit.htm">http://net-informations.com/Java/cJava/jit.htm</a><br/>
+<a href="https://habr.com/ru/articles/536288/">https://habr.com/ru/articles/536288/</a><br/>
 The Just-In-Time (JIT) compiler is a component of the JRE (Java Runtime Environment) that improves the performance of Java applications at run time. It helps improve the performance of Java programs by compiling bytecodes into native machine code at runtime.<br/>
 </p>
 <p style="text-align:justify" tags="jvm">
@@ -6475,7 +6473,6 @@ Dead Letter Queue (DLQ) — это отдельная очередь (или т�
 </p>
 <p style="text-align:justify" tags="links">
 <a href="#q73424793" id="q73424793" class="a-title">Links</a><br/>
-<a href="http://javamex.com">http://javamex.com</a><br/>
 <a href="http://javarevisited.blogspot.com">http://javarevisited.blogspot.com</a><br/>
 <a href="https://github.com/andrei-punko/java-interview-coding">https://github.com/andrei-punko/java-interview-coding</a><br/>
 <a href="https://github.com/andrei-punko/java-interview-faq-n-answers">https://github.com/andrei-punko/java-interview-faq-n-answers</a><br/>
