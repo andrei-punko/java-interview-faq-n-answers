@@ -52,7 +52,7 @@ Instead of generate & commit steps, you could use [generate-n-commit-n-push.bat]
 
 Workflow [validate-content.yml](.github/workflows/validate-content.yml) runs on push, pull request, manual dispatch and weekly schedule:
 
-- **Check links** - `node scripts/check-links.mjs src/content.txt` checks all URLs from `src/content.txt` (URLs inside code blocks and inline code are skipped). Dead links (404/410, 5xx and network errors) fail the build; access-restricted responses (401/403/405/429/451) are reported as warnings, because such sites block bots.
+- **Check links** - `node scripts/check-links.mjs src/content.txt` checks all URLs from `src/content.txt` (URLs inside code blocks and inline code are skipped). Dead links (404/410, 5xx and DNS/TLS/network errors) fail the build; connection timeouts (often geo-blocking: RU-hosted sites are unreachable from GitHub runners) and access-restricted responses (401/403/405/429/451, bot protection) are reported as warnings.
 - **Check generated index.html** - builds the content generator from the submodule, regenerates `index.html` and fails if it differs from the committed file.
 
 The link checker can be run locally with Node.js 20+:

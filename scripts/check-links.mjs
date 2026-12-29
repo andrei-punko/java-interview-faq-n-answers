@@ -3,20 +3,23 @@
 //
 // URLs inside fenced code blocks (```...```) and inline code spans (`...`) are ignored.
 // Exit code is 1 if any link is dead: 4xx (except access-restricted 401/403/405/429/451),
-// 5xx after a retry, or a network/DNS/timeout failure after a retry.
-// 401/403/405/429/451 are reported as WARN: such sites block bots or rate-limit requests,
-// so they are alive but cannot be verified automatically.
+// 5xx after a retry, or a network/DNS/TLS failure after a retry.
+// Reported as WARN (not a failure):
+// - 401/403/405/429/451 - the site blocks bots or rate-limits requests, so it is alive
+//   but cannot be verified automatically;
+// - connection timeouts - often just geo-blocking: RU-hosted sites are unreachable from
+//   GitHub runners while being fine for users.
 //
 // Usage: node scripts/check-links.mjs [path-to-content.txt]
 
 import { readFileSync } from "node:fs";
 
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 30000;
 const CONCURRENCY = 8;
 const RETRIES = 1;
 
 const BLOCKED_STATUSES = new Set([401, 403, 405, 429, 451, 999]);
-const DEAD_STATUSES = new Set([404, 410]);
+const TIMEOUT_ERROR_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "ETIMEDOUT"]);
 
 const contentPath = process.argv[2] ?? "src/content.txt";
 
@@ -73,15 +76,20 @@ async function checkOnce(url) {
 }
 
 async function checkUrl(url) {
-  let last = { status: 0, error: "" };
+  let last = { status: 0, error: "", errorCode: "" };
   for (let attempt = 0; attempt <= RETRIES; attempt++) {
     try {
       const result = await checkOnce(url);
-      if (result.status < 500 || attempt === RETRIES) return { ...result, ok: true };
-      last = { ...result, error: `HTTP ${result.status}` };
+      if (result.status < 500 || attempt === RETRIES) return { ...result, ok: true, errorCode: "" };
+      last = { ...result, error: `HTTP ${result.status}`, errorCode: "" };
     } catch (error) {
-      const cause = error?.cause?.code ?? error?.cause?.message ?? "";
-      last = { status: 0, error: [error?.name, error?.message, cause].filter(Boolean).join(": ") };
+      const errorCode = error?.cause?.code ?? "";
+      const cause = errorCode || error?.cause?.message || "";
+      last = {
+        status: 0,
+        error: [error?.name, error?.message, cause].filter(Boolean).join(": "),
+        errorCode,
+      };
     }
     await sleep(2000);
   }
@@ -89,11 +97,10 @@ async function checkUrl(url) {
 }
 
 function classify(result) {
-  if (!result.ok || result.status === 0) return "DEAD";
+  if (!result.ok) return TIMEOUT_ERROR_CODES.has(result.errorCode) ? "WARN" : "DEAD";
+  if (result.status === 0) return "DEAD";
   if (result.status < 400) return "OK";
   if (BLOCKED_STATUSES.has(result.status)) return "WARN";
-  if (DEAD_STATUSES.has(result.status)) return "DEAD";
-  if (result.status >= 500) return "DEAD";
   return "DEAD";
 }
 
@@ -118,7 +125,8 @@ async function main() {
     counts[verdict]++;
     if (verdict === "OK") continue;
     const details = result.ok ? `HTTP ${result.status}` : result.error;
-    const suffix = verdict === "WARN" ? " (access restricted, treated as alive)" : "";
+    const suffix =
+      verdict !== "WARN" ? "" : result.ok ? " (access restricted, treated as alive)" : " (timeout, treated as network restriction)";
     console.log(`${verdict} ${details} ${result.url}${suffix}`);
   }
 
